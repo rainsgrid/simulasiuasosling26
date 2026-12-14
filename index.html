@@ -1,0 +1,2001 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulasi Oseanografi Lingkungan - OS3105</title>
+    <style>
+        body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background-color: #f8f9fa; margin: 0; padding: 20px; display: flex; justify-content: center; align-items: center; min-height: 100vh; color: #333; }
+        .container { background-color: #ffffff; border-radius: 12px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); width: 100%; max-width: 850px; padding: 40px; box-sizing: border-box; }
+        .header-title { text-align: center; color: #0d6efd; font-size: 28px; font-weight: bold; margin-bottom: 10px; }
+        .header-subtitle { text-align: center; color: #6c757d; font-size: 14px; margin-bottom: 30px; }
+        .grid-menu { display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 15px; }
+        .btn-outline { background-color: transparent; border: 1px solid #0d6efd; color: #0d6efd; padding: 15px; border-radius: 6px; cursor: pointer; font-size: 14px; text-align: left; font-weight: 500; transition: 0.2s; height: 100%; display: flex; align-items: center; justify-content: space-between; }
+        .btn-outline:hover { background-color: #f0f7ff; }
+        .btn-solid { background-color: #0d6efd; color: white; border: none; padding: 15px; border-radius: 6px; cursor: pointer; font-size: 15px; font-weight: bold; width: 100%; text-align: center; transition: 0.2s; }
+        .btn-solid:hover { background-color: #0b5ed7; }
+        .btn-prev { background-color: #6c757d; color: white; border: none; padding: 12px 24px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .btn-red { background-color: #dc3545 !important; width: auto !important; padding: 12px 24px; }
+        .quiz-header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
+        .category-title { color: #0d6efd; font-size: 18px; font-weight: bold; margin: 0; max-width: 70%; }
+        .question-counter { color: #6c757d; font-size: 14px; font-weight: 500; }
+        .progress-bar-container { width: 100%; background-color: #e9ecef; height: 6px; border-radius: 3px; margin-bottom: 25px; overflow: hidden; }
+        .progress-bar { height: 100%; background-color: #0d6efd; width: 0%; transition: width 0.3s ease; }
+        .question-box { background-color: #f0f7ff; border: 1px solid #cce3fd; border-radius: 8px; padding: 25px; font-size: 17px; margin-bottom: 20px; text-align: left; font-weight: 500; line-height: 1.6;}
+        .question-img { display: block; max-width: 100%; max-height: 300px; margin: 0 auto 15px auto; border-radius: 6px; border: 1px solid #cce3fd; }
+        .options-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+        .option-item { display: flex; align-items: flex-start; padding: 12px 15px; border: 1px solid #ced4da; border-radius: 6px; cursor: pointer; transition: 0.2s; line-height: 1.4; }
+        .option-item:hover { background-color: #f8f9fa; }
+        .option-item input { margin-right: 15px; margin-top: 3px; transform: scale(1.2); flex-shrink: 0; pointer-events: none; }
+        .option-item.selected { border-color: #0d6efd; background-color: #f0f7ff; font-weight: 600; }
+        .quiz-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 20px; gap: 10px; }
+        .review-card { border: 1px solid #cce3fd; border-radius: 8px; padding: 20px; margin-bottom: 15px; background-color: #f8fbfd; text-align: left;}
+        .wrong-pg { border-color: #f8d7da; background-color: #fff5f5; }
+        .ans-user { padding: 10px; border-radius: 4px; font-size: 14px; margin-top: 5px; background: white; border: 1px solid #eee; }
+        .ans-ref { background-color: #e8f4fd; padding: 10px; border-radius: 4px; font-size: 14px; color: #084298; margin-top: 5px; }
+        .review-badge { background-color: #e9ecef; color: #495057; font-size: 11px; padding: 3px 8px; border-radius: 4px; float: right; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="home-screen">
+    <div class="header-title">SIMULASI OSEANOGRAFI LINGKUNGAN</div>
+    <div class="header-subtitle">Materi: OS3105 - Marine Resources, Biomassa, Eutrofikasi, Tailing, Overfishing &amp; Sosek Perikanan</div>
+    <div class="grid-menu" id="menu-container"></div>
+    <button class="btn-solid" style="width: 100%; margin-top: 10px;" onclick="startQuiz('Semua Topik')">Mulai Simulasi Kuis (Semua Topik - 150 Soal)</button>
+</div>
+
+<div class="container" id="quiz-screen" style="display: none;">
+    <div class="quiz-header">
+        <h2 class="category-title" id="current-category-text">Kategori</h2>
+        <div class="question-counter" id="question-counter">Soal 1 / 25</div>
+    </div>
+    <div class="progress-bar-container"><div class="progress-bar" id="progress-bar"></div></div>
+    <div class="question-box" id="question-text">...</div>
+    <div id="answer-container"></div>
+    <div class="quiz-footer">
+        <button class="btn-prev" id="btn-prev" onclick="prevQuestion()">Sebelumnya</button>
+        <button class="btn-solid btn-red" id="btn-finish-anytime" onclick="showResults()">Akhiri &amp; Lihat Hasil</button>
+        <button class="btn-solid" id="btn-next" style="width: auto; padding: 12px 24px;" onclick="nextQuestion()">Selanjutnya</button>
+    </div>
+</div>
+
+<div class="container" id="result-screen" style="display: none;">
+    <div class="header-title" style="font-size: 24px;">Hasil Simulasi Oseanografi Lingkungan</div>
+    <div class="score-card" style="border: 1px solid #e9ecef; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
+        <div style="display:flex; justify-content: space-between; margin-bottom: 10px;"><span>Topik:</span><span id="score-category-name" style="font-weight:bold;">...</span></div>
+        <div style="display:flex; justify-content: space-between; font-weight: bold; color: #198754; font-size: 22px;"><span>Skor Benar (PG):</span><span id="score-text-total">0/0</span></div>
+    </div>
+    <div id="review-container"></div>
+    <button class="btn-solid" onclick="location.reload()" style="width: 100%; margin-top: 20px;">Kembali ke Menu Utama</button>
+</div>
+
+<script>
+const databaseSoal = [
+    // =========================================================================
+    // MATERI 1: Marine Resources & Ocean Energy (25 Soal PG)
+    // =========================================================================
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data potensi energi terbarukan di Indonesia, berapakah total potensi teoritis energi kelautan (Marine Energy) dan target kapasitas kumulatifnya pada tahun 2025?",
+        pilihan: [
+            "Potensi 17.989 MW dengan target 2025 sebesar 3,1 GW",
+            "Potensi 60.647 MW dengan target 2025 sebesar 1,8 GW",
+            "Potensi 32.654 MW dengan target 2025 sebesar 5,5 GW",
+            "Potensi 29.544 MW dengan target 2025 sebesar 7,1 GW"
+        ],
+        kunci_jawaban: "Potensi 17.989 MW dengan target 2025 sebesar 3,1 GW"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Berapakah persentase kontribusi budidaya laut (mariculture) terhadap total produksi perikanan dunia menurut materi Marine Resources?",
+        pilihan: [
+            "37%",
+            "15%",
+            "52%",
+            "70%"
+        ],
+        kunci_jawaban: "37%"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Dalam sub-sektor marikultur (salt water aquaculture), kelompok krustasea yang tercatat paling berhasil dibudidayakan secara komersial di dunia adalah...",
+        pilihan: [
+            "Udang (shrimp dan prawn)",
+            "Kepiting bakau dan rajungan",
+            "Lobster mutiara",
+            "Teripang pasir"
+        ],
+        kunci_jawaban: "Udang (shrimp dan prawn)"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Sekitar sepertiga produksi garam meja (table salt) dunia berasal dari lautan. Bagaimanakah proses utama pengambilan garam dari air laut tersebut?",
+        pilihan: [
+            "Air laut dibiarkan menguap di area dangkal dan datar hingga kristal garam tertinggal",
+            "Pengerukan nodul garam dari dasar laut dalam menggunakan kapal keruk",
+            "Penyulingan uap panas dari ventilasi hidrotermal dasar samudra",
+            "Ekstraksi membran semi-permeabel pada muara sungai besar"
+        ],
+        kunci_jawaban: "Air laut dibiarkan menguap di area dangkal dan datar hingga kristal garam tertinggal"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Dalam peta distribusi sumber daya mineral laut global, deposit mineral polimetalik yang tersebar di dasar laut dalam (deep-ocean floor) dan membutuhkan jutaan tahun untuk terbentuk disebut...",
+        pilihan: [
+            "Polymetallic Nodules",
+            "Polymetallic Sulphides",
+            "Ferromanganese Crusts",
+            "Riverine Phosphorite Sediments"
+        ],
+        kunci_jawaban: "Polymetallic Nodules"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Sedimen yang terbawa aliran sungai ke muara dan mengendap di dasar laut mengandung berbagai mineral berharga seperti fosforit, besi, tembaga, timah, emas, dan intan. Mengapa endapan sedimen mineral ini belum banyak ditambang secara luas?",
+        pilihan: [
+            "Karena biaya penambangan dan pemrosesannya saat ini masih terlalu mahal (tidak ekonomis)",
+            "Karena seluruh mineral tersebut larut dalam air laut dalam hitungan hari",
+            "Karena dilarang sepenuhnya oleh konvensi energi terbarukan dunia",
+            "Karena sedimen tersebut hanya terbentuk di perairan kutub yang beku"
+        ],
+        kunci_jawaban: "Karena biaya penambangan dan pemrosesannya saat ini masih terlalu mahal (tidak ekonomis)"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan tabel sumber daya energi terbarukan laut global (Global Marine Renewable Energy Resources), jenis sumber energi laut manakah yang memiliki potensi teoritis terbesar (8.000 hingga 80.000 TWh/tahun)?",
+        pilihan: [
+            "Gelombang laut (Waves)",
+            "Gradien suhu (Temperature Gradients / OTEC)",
+            "Gradien salinitas (Salinity Gradients)",
+            "Arus pasang surut (Tidal Currents)"
+        ],
+        kunci_jawaban: "Gelombang laut (Waves)"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan Peraturan Presiden No. 5 Tahun 2006 tentang Kebijakan Energi Nasional (2006–2025), berapakah target porsi Energi Terbarukan (RE) dalam bauran energi nasional tahun 2025?",
+        pilihan: [
+            "17%",
+            "5%",
+            "33%",
+            "30%"
+        ],
+        kunci_jawaban: "17%"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Dalam perumusan total daya gelombang per satuan lebar muka gelombang (I = [1/(32π)] · ρ · g² · a² · τ), besaran daya gelombang berbanding lurus dengan kuadrat dari parameter...",
+        pilihan: [
+            "Amplitudo gelombang (a)",
+            "Periode gelombang (τ)",
+            "Densitas air laut (ρ)",
+            "Panjang gelombang (λ)"
+        ],
+        kunci_jawaban: "Amplitudo gelombang (a)"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan peta tinggi gelombang signifikan (Significant Wave Height) di perairan Indonesia, wilayah perairan manakah yang memiliki tinggi gelombang tertinggi (mencapai sekitar 3 meter)?",
+        pilihan: [
+            "Samudera Hindia di sebelah selatan Jawa hingga Nusa Tenggara serta Laut Cina Selatan",
+            "Laut Jawa dan Selat Makassar",
+            "Teluk Tomini dan Laut Maluku",
+            "Perairan pesisir timur Sumatera dan Selat Malaka"
+        ],
+        kunci_jawaban: "Samudera Hindia di sebelah selatan Jawa hingga Nusa Tenggara serta Laut Cina Selatan"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Pembangkit listrik tenaga pasang surut pertama di dunia yang beroperasi secara modern sejak tahun 1966 dengan 24 turbin berkapasitas maksimum 240 MW adalah...",
+        pilihan: [
+            "Rance Tidal Power Station",
+            "Cardiff-Weston Barrage",
+            "Isla Cristina Tidal Mill",
+            "Strangford Lough Tidal Station"
+        ],
+        kunci_jawaban: "Rance Tidal Power Station"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Pada sistem pembangkit tenaga pasang surut siklus tunggal (single-action power cycle; ebb only), kapan turbin pembangkit listrik mulai digerakkan oleh aliran air?",
+        pilihan: [
+            "Saat pintu air dibuka ketika permukaan laut surut sehingga air dari teluk mengalir keluar menuju laut",
+            "Saat air laut pasang masuk mengisi teluk melalui pintu air yang terbuka",
+            "Secara terus-menerus baik saat air pasang maupun air surut tanpa jeda",
+            "Hanya pada saat pompa memindahkan air dari laut ke dalam teluk"
+        ],
+        kunci_jawaban: "Saat pintu air dibuka ketika permukaan laut surut sehingga air dari teluk mengalir keluar menuju laut"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan peta potensi tunggang pasang surut (tidal range) dan sumber daya energi pasut di Indonesia, wilayah perairan manakah yang memiliki tunggang pasut tertinggi (mencapai 4 meter atau 400–600 cm)?",
+        pilihan: [
+            "Perairan Digul / Laut Arafura di selatan Papua",
+            "Selat Sunda dan selatan Jawa Barat",
+            "Laut Banda dan Teluk Tomini",
+            "Pantai barat Sumatera bagian utara"
+        ],
+        kunci_jawaban: "Perairan Digul / Laut Arafura di selatan Papua"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data profil vertikal suhu perairan Indonesia (Bernawis, 2015), berapakah kisaran perbedaan suhu antara lapisan permukaan (0 m) dan kedalaman 500 m yang menjadi dasar pemanfaatan OTEC?",
+        pilihan: [
+            "Suhu permukaan sekitar 28–30°C dan suhu kedalaman 500 m sekitar 8–10°C (beda suhu ~20°C)",
+            "Suhu permukaan sekitar 20°C dan suhu kedalaman 500 m sekitar 18°C (beda suhu ~2°C)",
+            "Suhu permukaan sekitar 35°C dan suhu kedalaman 500 m sekitar 0°C (beda suhu ~35°C)",
+            "Suhu permukaan sekitar 25°C dan suhu kedalaman 500 m sekitar 22°C (beda suhu ~3°C)"
+        ],
+        kunci_jawaban: "Suhu permukaan sekitar 28–30°C dan suhu kedalaman 500 m sekitar 8–10°C (beda suhu ~20°C)"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan hasil simulasi model OTEC tertutup di perairan Pulau Sangihe-Talaud (Lusniady, 2017), apa yang terjadi setelah tahun ke-5 pengoperasian?",
+        pilihan: [
+            "Beda suhu antara air permukaan (75 m) dan kedalaman (800 m) menurun sehingga tidak lagi optimal untuk OTEC",
+            "Potensi daya bersih meningkat dua kali lipat akibat pemanasan air permukaan",
+            "Terjadi pembekuan pada pipa air dingin di kedalaman 800 meter",
+            "Salinitas perairan Sangihe-Talaud berubah menjadi tawar sepenuhnya"
+        ],
+        kunci_jawaban: "Beda suhu antara air permukaan (75 m) dan kedalaman (800 m) menurun sehingga tidak lagi optimal untuk OTEC"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Dalam teknologi pembangkit listrik berbasis gradien salinitas (Salinity Gradient Energy), metode Pressure Retarded Osmosis (PRO) menghasilkan listrik dengan cara...",
+        pilihan: [
+            "Air tawar berosmosis melewati membran semi-permeabel ke ruang air asin sehingga meningkatkan tekanan untuk memutar turbin",
+            "Mengalirkan ion positif dan negatif secara bergantian melalui membran penukar kation (CEM) dan anion (AEM)",
+            "Memanaskan air laut dengan energi surya hingga menguap dan menggerakkan turbin uap",
+            "Memanfaatkan perbedaan suhu antara muara sungai dan laut dalam"
+        ],
+        kunci_jawaban: "Air tawar berosmosis melewati membran semi-permeabel ke ruang air asin sehingga meningkatkan tekanan untuk memutar turbin"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Berbeda dengan PRO, prinsip kerja Reverse ElectroDialysis (RED) dalam membangkitkan energi listrik dari gradien salinitas adalah...",
+        pilihan: [
+            "Memanfaatkan perbedaan potensial kimia antara air asin dan air tawar melalui susunan berselang-seling membran penukar anion (AEM) dan kation (CEM) untuk menghasilkan tegangan listrik",
+            "Memompa air asin bertekanan tinggi ke dalam tangki air tawar untuk memutar generator",
+            "Mengelektrolisis air laut menjadi gas hidrogen dan oksigen",
+            "Menggunakan bakteri halofilik untuk memecah garam menjadi elektron bebas"
+        ],
+        kunci_jawaban: "Memanfaatkan perbedaan potensial kimia antara air asin dan air tawar melalui susunan berselang-seling membran penukar anion (AEM) dan kation (CEM) untuk menghasilkan tegangan listrik"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Wilayah Indonesia sangat potensial untuk pengembangan pembangkit listrik berbasis gradien salinitas karena memiliki banyak muara sungai besar yang bertemu langsung dengan laut, seperti...",
+        pilihan: [
+            "Delta/Muara Mahakam, Sungai Musi, Kapuas, Barito, dan Digul",
+            "Danau Toba, Danau Singkarak, dan Waduk Cirata",
+            "Selat Bali, Selat Lombok, dan Selat Alas",
+            "Teluk Jakarta dan Kepulauan Seribu"
+        ],
+        kunci_jawaban: "Delta/Muara Mahakam, Sungai Musi, Kapuas, Barito, dan Digul"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Dalam bagan konversi sumber energi (Energy Sources → Energy Forms), energi dari angin, arus laut, gelombang, dan pasang surut pertama-tama diubah menjadi bentuk energi...",
+        pilihan: [
+            "Kerja mekanik (Mechanical Work) sebelum diubah menjadi listrik",
+            "Energi kimia (Chemical) sebelum menjadi panas",
+            "Energi nuklir (Nuclear)",
+            "Energi elektrokimia secara langsung"
+        ],
+        kunci_jawaban: "Kerja mekanik (Mechanical Work) sebelum diubah menjadi listrik"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Manakah sektor pengguna energi terbesar di Indonesia berdasarkan grafik konsumsi energi per sektor tahun 2008–2018 dalam materi Marine Energy?",
+        pilihan: [
+            "Sektor Transportasi dan Industri",
+            "Sektor Komersial dan Pertanian",
+            "Sektor Rumah Tangga dan Perikanan",
+            "Sektor Pertambangan dan Konstruksi"
+        ],
+        kunci_jawaban: "Sektor Transportasi dan Industri"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Menurut proyeksi U.S. Energy Information Administration (EIA), bagaimanakah tren konsumsi minyak dunia dari tahun 2015 hingga 2040?",
+        pilihan: [
+            "Terus meningkat dari 91.998 juta barel/hari (2015) menjadi 119.351 juta barel/hari (2040)",
+            "Menurun drastis dari 119.351 juta barel/hari menjadi 43.191 juta barel/hari",
+            "Stagnan di angka 22.709 juta barel/hari sepanjang periode tersebut",
+            "Berhenti sepenuhnya pada tahun 2030 karena digantikan oleh energi nuklir"
+        ],
+        kunci_jawaban: "Terus meningkat dari 91.998 juta barel/hari (2015) menjadi 119.351 juta barel/hari (2040)"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan tabel potensi energi terbarukan di Indonesia, jenis energi terbarukan manakah yang memiliki potensi teoritis paling besar (207.898 MW) namun tingkat pemanfaatannya baru mencapai 0,04%?",
+        pilihan: [
+            "Energi Surya (Solar)",
+            "Energi Panas Bumi (Geothermal)",
+            "Energi Air (Hydro)",
+            "Energi Angin (Wind)"
+        ],
+        kunci_jawaban: "Energi Surya (Solar)"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Dalam catatan sejarah pemanfaatan energi pasang surut di Eropa, kincir pasang surut (tidal mills) tertua tercatat dibangun pada tahun 619 Masehi di pelabuhan...",
+        pilihan: [
+            "Dover, Inggris",
+            "Santander, Spanyol",
+            "La Rance, Perancis",
+            "Rotterdam, Belanda"
+        ],
+        kunci_jawaban: "Dover, Inggris"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Dalam peta distribusi rata-rata daya gelombang tahunan global (Ursula Schauer, 2015), wilayah perairan dengan potensi daya gelombang tertinggi (> 60 kW/m) umumnya terletak pada...",
+        pilihan: [
+            "Lintang menengah hingga tinggi (seperti Samudera Selatan, Atlantik Utara, dan Pasifik Utara bagian barat daya/tenggara)",
+            "Perairan laut dalam di wilayah ekuator dan Laut Jawa",
+            "Perairan teluk tertutup seperti Laut Mediterania dan Laut Merah",
+            "Perairan dangkal di sekitar Kepulauan Seribu"
+        ],
+        kunci_jawaban: "Lintang menengah hingga tinggi (seperti Samudera Selatan, Atlantik Utara, dan Pasifik Utara bagian barat daya/tenggara)"
+    },
+    {
+        kategori: "Marine Resources & Ocean Energy",
+        tipe: "pg",
+        pertanyaan: "Selain untuk menghasilkan energi dan makanan, Supangat (2006) memetakan berbagai potensi pemanfaatan ruang wilayah laut Indonesia yang meliputi...",
+        pilihan: [
+            "Pertambangan, perikanan tangkap & budidaya, transportasi laut, wisata bahari, konservasi, jaringan kabel bawah laut, dan arkeologi bawah air",
+            "Pertanian padi sawah tadah hujan dan perkebunan kelapa sawit",
+            "Pertambangan batu bara terbuka dan hutan tanaman industri",
+            "Pembangkit listrik tenaga uap berbahan bakar gambut"
+        ],
+        kunci_jawaban: "Pertambangan, perikanan tangkap & budidaya, transportasi laut, wisata bahari, konservasi, jaringan kabel bawah laut, dan arkeologi bawah air"
+    },
+
+    // =========================================================================
+    // MATERI 2: Biomass Energy & Mikroalga (25 Soal PG)
+    // =========================================================================
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Berapakah kisaran ukuran sel mikroalga yang merupakan mikroorganisme fotosintetik bersel tunggal di perairan?",
+        pilihan: [
+            "2 – 200 μm",
+            "1 – 10 mm",
+            "500 – 1.000 μm",
+            "0,01 – 0,1 nm"
+        ],
+        kunci_jawaban: "2 – 200 μm"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Manakah lima faktor lingkungan utama yang memengaruhi laju pertumbuhan kultur mikroalga menurut materi Biomass Resources?",
+        pilihan: [
+            "Cahaya, pH, salinitas, suhu, dan nutrisi",
+            "Tekanan hidrostatik, pasang surut, gelombang, angin, dan batimetri",
+            "Arus geostropik, kekeruhan, oksigen terlarut, logam berat, dan sedimen",
+            "Gelombang internal, upwelling, downwelling, pasang purnama, dan pasang perbani"
+        ],
+        kunci_jawaban: "Cahaya, pH, salinitas, suhu, dan nutrisi"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan komposisi kimia mikroalga secara umum, berapakah persentase kandungan lemak (lipid), karbohidrat, dan biopigmen dalam sel mikroalga?",
+        pilihan: [
+            "Lemak 7,2–23%, Karbohidrat 4,6–23%, dan Biopigmen 0,5–1,5%",
+            "Lemak 50–70%, Karbohidrat 1–2%, dan Biopigmen 15–20%",
+            "Lemak 0,5–1,5%, Karbohidrat 70–80%, dan Biopigmen 10–15%",
+            "Lemak 30–45%, Karbohidrat 40–50%, dan Biopigmen 5–10%"
+        ],
+        kunci_jawaban: "Lemak 7,2–23%, Karbohidrat 4,6–23%, dan Biopigmen 0,5–1,5%"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Dalam klasifikasi mikroalga, spesies Porphyridium cruentum termasuk ke dalam kelompok...",
+        pilihan: [
+            "Rhodophyta (alga merah)",
+            "Chlorophyta (alga hijau)",
+            "Chrysophyta (alga keemasan)",
+            "Cyanophyta (alga biru-hijau)"
+        ],
+        kunci_jawaban: "Rhodophyta (alga merah)"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Spesies mikroalga Chlorella sp., Tetraselmis, dan Nannochloropsis sp. diklasifikasikan ke dalam divisi...",
+        pilihan: [
+            "Chlorophyta (alga hijau)",
+            "Diatom (alga coklat)",
+            "Euglenophyta",
+            "Rhodophyta (alga merah)"
+        ],
+        kunci_jawaban: "Chlorophyta (alga hijau)"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Spesies mikroalga manakah yang termasuk ke dalam kelompok Cyanophyta (alga biru-hijau) dalam klasifikasi mikroalga?",
+        pilihan: [
+            "Spirulina",
+            "Navicula sp.",
+            "Nitzschia sp.",
+            "Isochrysis galbana"
+        ],
+        kunci_jawaban: "Spirulina"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Komponen makronutrien dan mikronutrien dari biomassa mikroalga berikut ini memiliki pemanfaatan yang tepat, kecuali...",
+        pilihan: [
+            "Biosilika dimanfaatkan sebagai bahan pembuatan bioetanol",
+            "Karbohidrat (starch) dimanfaatkan untuk produksi bioetanol",
+            "Biopigmen dimanfaatkan untuk Dye-Sensitized Solar Cell (DSSC) dan antikanker",
+            "Lipid dimanfaatkan untuk biodiesel dan asam lemak omega-3"
+        ],
+        kunci_jawaban: "Biosilika dimanfaatkan sebagai bahan pembuatan bioetanol"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Pada sistem budidaya mikroalga di laut terbuka yang dirancang berbentuk kubah heksagonal terapung (Algaedome), berapa hari waktu budidaya yang dibutuhkan sebelum biomassa mikroalga dipanen dan dialirkan ke pabrik di darat?",
+        pilihan: [
+            "8 hari",
+            "30 hari",
+            "60 hari",
+            "1 hari"
+        ],
+        kunci_jawaban: "8 hari"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Pada fase pertumbuhan mikroalga, kapankah mikroalga paling banyak mengakumulasi kandungan lipid (minyak) di dalam sitoplasmanya?",
+        pilihan: [
+            "Pada fase stasioner saat laju pertumbuhannya melambat",
+            "Pada fase lag (adaptasi awal) sebelum pembelahan sel dimulai",
+            "Pada fase kematian saat dinding sel telah lisis seluruhnya",
+            "Hanya pada kondisi gelap total tanpa fotosintesis"
+        ],
+        kunci_jawaban: "Pada fase stasioner saat laju pertumbuhannya melambat"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Minyak dari mikroalga yang dipopulerkan oleh Nurachman (2013) dengan istilah 'minyak laut' tersimpan dalam badan minyak di sitoplasma dalam bentuk senyawa...",
+        pilihan: [
+            "Triasilgliserol (TAG) dan asam lemak bebas",
+            "Selulosa dan lignin",
+            "Khitin dan khitosan",
+            "Silika dioksida dan kalsium karbonat"
+        ],
+        kunci_jawaban: "Triasilgliserol (TAG) dan asam lemak bebas"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Berapakah perbandingan produktivitas minyak mikroalga (minyak laut) per hektar per tahun dibandingkan dengan kelapa sawit, kelapa, dan jarak berdasarkan data penelitian (Nurachman dkk., 2012; Chisti, 2007)?",
+        pilihan: [
+            "Mikroalga 80.000 L/ha/th, sedangkan sawit 6.000 L/ha/th, kelapa 2.700 L/ha/th, dan jarak 2.000 L/ha/th",
+            "Mikroalga 6.000 L/ha/th, sedangkan sawit 80.000 L/ha/th",
+            "Mikroalga 20.000 L/ha/th, sedangkan sawit 2.700 L/ha/th",
+            "Mikroalga 2.000 L/ha/th, sedangkan sawit 6.000 L/ha/th"
+        ],
+        kunci_jawaban: "Mikroalga 80.000 L/ha/th, sedangkan sawit 6.000 L/ha/th, kelapa 2.700 L/ha/th, dan jarak 2.000 L/ha/th"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Dalam proses pembuatan biodiesel dari mikroalga, reaksi kimia yang digunakan untuk mengubah minyak alga hasil ekstraksi pelet menjadi biodiesel (dengan produk samping gliserin) adalah...",
+        pilihan: [
+            "Reaksi transesterifikasi",
+            "Reaksi fermentasi anaerob",
+            "Reaksi saponifikasi",
+            "Reaksi pirolisis"
+        ],
+        kunci_jawaban: "Reaksi transesterifikasi"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan perhitungan kasar potensi budidaya mikroalga laut di Indonesia (luas area potensial 2 juta ha dengan asumsi produktivitas lapangan hanya 10 kali sawit), berapakah total produksi minyak per tahun yang dapat dihasilkan?",
+        pilihan: [
+            "120 miliar liter/tahun (setara 2 juta barel/hari) dengan nilai kompetitif pada harga minyak $2/liter",
+            "6 miliar liter/tahun (setara 100.000 barel/hari)",
+            "500 miliar liter/tahun (setara 10 juta barel/hari)",
+            "20 miliar liter/tahun (setara 500.000 barel/hari)"
+        ],
+        kunci_jawaban: "120 miliar liter/tahun (setara 2 juta barel/hari) dengan nilai kompetitif pada harga minyak $2/liter"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data Guerrero (2010), berapakah proyeksi produktivitas bioetanol dari mikroalga dibandingkan dengan tebu, jagung, dan gandum?",
+        pilihan: [
+            "Mikroalga 20.000 L/ha, sedangkan tebu 6.000 L/ha, jagung 3.500 L/ha, dan gandum 2.500 L/ha",
+            "Mikroalga 6.000 L/ha, sedangkan tebu 20.000 L/ha dan jagung 2.500 L/ha",
+            "Mikroalga 3.500 L/ha, sedangkan tebu 2.500 L/ha dan jagung 6.000 L/ha",
+            "Mikroalga 80.000 L/ha, sedangkan tebu 10.000 L/ha dan jagung 5.000 L/ha"
+        ],
+        kunci_jawaban: "Mikroalga 20.000 L/ha, sedangkan tebu 6.000 L/ha, jagung 3.500 L/ha, dan gandum 2.500 L/ha"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan tabel kandungan karbohidrat dalam berbagai spesies mikroalga, spesies manakah yang memiliki rentang kandungan karbohidrat tertinggi hingga 67,9% berat kering?",
+        pilihan: [
+            "Chlorella pyrenoidosa (10,0–67,9%)",
+            "Isochrysis galbana (12,9%)",
+            "C. ellipsoidea (15,0–21,0%)",
+            "Nannochloris atomus (23,0%)"
+        ],
+        kunci_jawaban: "Chlorella pyrenoidosa (10,0–67,9%)"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Dalam proses konversi ampas mikroalga (yang telah diekstrak minyaknya) menjadi bioetanol melalui metode fisika, kimia, dan biologi, berapakah konsentrasi bioetanol yang dihasilkan dari 10 g/L mikroalga?",
+        pilihan: [
+            "3,83 g/L",
+            "8,50 g/L",
+            "0,50 g/L",
+            "10,0 g/L"
+        ],
+        kunci_jawaban: "3,83 g/L"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Di bidang kesehatan dan farmasi, biopigmen yang diekstrak dari mikroalga memiliki khasiat sebagai...",
+        pilihan: [
+            "Antikanker, antioksidan, serta menurunkan risiko kebutaan dan katarak",
+            "Antibiotik spektrum luas pembunuh virus",
+            "Anestesi lokal pada operasi bedah",
+            "Pengganti hormon insulin sintetis"
+        ],
+        kunci_jawaban: "Antikanker, antioksidan, serta menurunkan risiko kebutaan dan katarak"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Dalam proses isolasi biopigmen mikroalga menggunakan kromatografi kolom (medium Walne), berapakah perbandingan eluen Heksan : Aseton serta laju alir eluen yang digunakan?",
+        pilihan: [
+            "Heksan : Aseton (7 : 3) dengan laju alir 10 menit / 100 tetes",
+            "Heksan : Aseton (3 : 7) dengan laju alir 1 menit / 100 tetes",
+            "Heksan : Aseton (1 : 1) dengan laju alir 30 menit / 10 tetes",
+            "Heksan : Aseton (9 : 1) dengan laju alir 5 menit / 50 tetes"
+        ],
+        kunci_jawaban: "Heksan : Aseton (7 : 3) dengan laju alir 10 menit / 100 tetes"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Dalam skema struktur sel surya tersensitisasi pewarna (Dye-Sensitized Solar Cell / DSSC) yang memanfaatkan biopigmen mikroalga, lapisan semikonduktor tempat menempelnya molekul dye adalah...",
+        pilihan: [
+            "TiO₂ (Titanium Dioksida)",
+            "SiO₂ (Silika)",
+            "Fe₂O₃ (Hematit)",
+            "CaCO₃ (Kalsit)"
+        ],
+        kunci_jawaban: "TiO₂ (Titanium Dioksida)"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Cangkang sel diatom (seperti Thalassiosira sp., Nitzschia closterium, dan Navicula sp.) yang tersusun atas molekul silika berpori teratur sehingga dapat dimanfaatkan sebagai katalis zeolit, bahan beton nano, dan penjernih air disebut...",
+        pilihan: [
+            "Frustul (nanobiosilika)",
+            "Karapas",
+            "Alginat",
+            "Karaginan"
+        ],
+        kunci_jawaban: "Frustul (nanobiosilika)"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Urutan tahapan proses produksi biodiesel dari mikroalga (Microalgae - Biodiesel) yang benar adalah...",
+        pilihan: [
+            "Kultur alga dalam media cair (dialiri udara & disinari) → Panen dalam bentuk pelet → Ekstraksi minyak alga dari pelet → Reaksi transesterifikasi → Biodiesel siap pakai",
+            "Panen pelet alga → Reaksi transesterifikasi → Kultur alga dalam media cair → Ekstraksi minyak alga",
+            "Ekstraksi minyak alga → Kultur alga dalam media cair → Pembakaran langsung pelet → Biodiesel",
+            "Reaksi transesterifikasi → Fermentasi karbohidrat → Kultur alga dalam gelap → Biodiesel"
+        ],
+        kunci_jawaban: "Kultur alga dalam media cair (dialiri udara & disinari) → Panen dalam bentuk pelet → Ekstraksi minyak alga dari pelet → Reaksi transesterifikasi → Biodiesel siap pakai"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Selain untuk produk kesehatan dan sel surya (DSSC), biopigmen dari mikroalga dalam industri pangan dan akuakultur dimanfaatkan sebagai...",
+        pilihan: [
+            "Pewarna alami makanan (food) dan pakan krustasea (crustacea feed)",
+            "Bahan pengawet logam berat",
+            "Bahan bakar padat pengganti batu bara",
+            "Perekat semen bawah tanah"
+        ],
+        kunci_jawaban: "Pewarna alami makanan (food) dan pakan krustasea (crustacea feed)"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Berapakah panjang kolom kromatografi yang digunakan dalam prosedur isolasi biopigmen mikroalga (medium Walne) pada materi Biomass Energy?",
+        pilihan: [
+            "38 – 40 cm",
+            "5 – 10 cm",
+            "100 – 120 cm",
+            "1 – 2 meter"
+        ],
+        kunci_jawaban: "38 – 40 cm"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Menurut penelitian Nurachman dkk. (2012), kultur mikroalga Laut Jawa dengan volume setara kolam renang Saraga ITB mampu menghasilkan minyak laut sebanyak...",
+        pilihan: [
+            "5 barel minyak per hari",
+            "500 barel minyak per hari",
+            "0,5 liter minyak per tahun",
+            "100 barel minyak per jam"
+        ],
+        kunci_jawaban: "5 barel minyak per hari"
+    },
+    {
+        kategori: "Biomass Energy & Mikroalga",
+        tipe: "pg",
+        pertanyaan: "Dalam skema fotosintesis kultivasi mikroalga untuk biofuel, dua masukan (input) utama yang diserap mikroalga untuk menghasilkan biomassa dan oksigen (O₂) adalah...",
+        pilihan: [
+            "Energi cahaya matahari dan karbon dioksida (CO₂)",
+            "Gas metana (CH₄) dan asam sulfat (H₂SO₄)",
+            "Minyak bumi mentah dan gas nitrogen",
+            "Logam berat merkuri dan arsenik"
+        ],
+        kunci_jawaban: "Energi cahaya matahari dan karbon dioksida (CO₂)"
+    },
+
+    // =========================================================================
+    // MATERI 3: Eutrofikasi dan Dead Zones (25 Soal PG)
+    // =========================================================================
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Secara definisi, eutrofikasi adalah proses masuknya senyawa nutrien ke badan air yang memicu ledakan pertumbuhan tanaman air dan alga secara tidak terkontrol. Dua senyawa nutrien utama penyebab eutrofikasi adalah...",
+        pilihan: [
+            "Nitrogen dan Fosfor",
+            "Merkuri dan Arsenik",
+            "Kalsium dan Magnesium",
+            "Natrium dan Klorida"
+        ],
+        kunci_jawaban: "Nitrogen dan Fosfor"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Apakah perbedaan mendasar antara Natural Eutrophication dan Cultural (Anthropogenic) Eutrophication?",
+        pilihan: [
+            "Natural eutrophication berlangsung secara alami selama ratusan hingga ribuan tahun, sedangkan cultural eutrophication dipercepat oleh aktivitas manusia dalam hitungan dekade",
+            "Natural eutrophication hanya terjadi di laut dalam, sedangkan cultural eutrophication hanya terjadi di danau air tawar",
+            "Natural eutrophication disebabkan oleh limbah industri, sedangkan cultural eutrophication disebabkan oleh pelapukan batuan",
+            "Natural eutrophication tidak melibatkan pertumbuhan fitoplankton, sedangkan cultural eutrophication melibatkan fitoplankton"
+        ],
+        kunci_jawaban: "Natural eutrophication berlangsung secara alami selama ratusan hingga ribuan tahun, sedangkan cultural eutrophication dipercepat oleh aktivitas manusia dalam hitungan dekade"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Manakah di bawah ini yang termasuk ke dalam kategori Non-Point Sources (sumber pencemar tersebar yang tidak dapat ditentukan satu titik lokasi spesifiknya) dalam peristiwa cultural eutrophication?",
+        pilihan: [
+            "Limpasan permukaan (runoff) dari lahan pertanian dan peternakan serta deposisi atmosfer",
+            "Pipa pembuangan limbah cair pabrik industri",
+            "Saluran pembuangan instalasi pengolahan air limbah perkotaan",
+            "Kebocoran tangki kapal tanker minyak di pelabuhan"
+        ],
+        kunci_jawaban: "Limpasan permukaan (runoff) dari lahan pertanian dan peternakan serta deposisi atmosfer"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Urutan tahapan mekanisme terjadinya kematian massal ikan akibat proses eutrofikasi yang benar adalah...",
+        pilihan: [
+            "Input nutrien berlebih → Algal bloom masif → Alga mati dan tenggelam → Bakteri menguraikan alga menggunakan oksigen → Penurunan oksigen (hipoksia/anoksia) → Kematian massal ikan",
+            "Input nutrien berlebih → Oksigen meningkat drastis → Alga mati keracunan oksigen → Ikan mati kelaparan",
+            "Algal bloom masif → Penetrasi cahaya meningkat → Suhu dasar laut membeku → Bakteri mati → Ikan mati",
+            "Input nutrien berlebih → Bakteri memakan ikan secara langsung → Alga tumbuh pesat → Oksigen habis"
+        ],
+        kunci_jawaban: "Input nutrien berlebih → Algal bloom masif → Alga mati dan tenggelam → Bakteri menguraikan alga menggunakan oksigen → Penurunan oksigen (hipoksia/anoksia) → Kematian massal ikan"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan klasifikasi tingkat kesuburan (status trofik) perairan, badan air yang memiliki kandungan nutrien sangat sedikit, air sangat jernih, penetrasi cahaya matahari tinggi, dan kadar oksigen terlarut tinggi disebut...",
+        pilihan: [
+            "Oligotropik",
+            "Mesotropik",
+            "Eutropik",
+            "Hipereutropik"
+        ],
+        kunci_jawaban: "Oligotropik"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Danau atau teluk yang memiliki kandungan nutrien sangat tinggi, air berwarna pekat akibat ledakan alga, penetrasi cahaya sangat rendah, dan terdapat dead zones di dasar perairan diklasifikasikan sebagai perairan...",
+        pilihan: [
+            "Hipereutropik",
+            "Oligotropik",
+            "Mesotropik",
+            "Termotropik"
+        ],
+        kunci_jawaban: "Hipereutropik"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Menurut data Feng et al. (2024), berapakah persentase peningkatan kejadian Harmful Algal Blooms (HABs) secara global dari dekade 2000-an ke 2010-an?",
+        pilihan: [
+            "44%",
+            "14%",
+            "69%",
+            "85%"
+        ],
+        kunci_jawaban: "44%"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Dalam kajian Dead Zones, bagaimanakah batasan konsentrasi oksigen terlarut (Dissolved Oxygen) yang mendefinisikan kondisi perairan mengalami Hypoxia dan Anoxia?",
+        pilihan: [
+            "Hypoxia jika DO < 2 mg/L, sedangkan Anoxia jika DO = 0 mg/L",
+            "Hypoxia jika DO < 5 mg/L, sedangkan Anoxia jika DO < 2 mg/L",
+            "Hypoxia jika DO = 0 mg/L, sedangkan Anoxia jika DO < 2 mg/L",
+            "Hypoxia jika DO < 10 mg/L, sedangkan Anoxia jika DO < 5 mg/L"
+        ],
+        kunci_jawaban: "Hypoxia jika DO < 2 mg/L, sedangkan Anoxia jika DO = 0 mg/L"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Mengapa ikan pelagis yang aktif berenang (seperti Striped Bass) membutuhkan kadar oksigen terlarut yang lebih tinggi dibandingkan organisme bentik dasar laut (seperti Bristle Worm)?",
+        pilihan: [
+            "Karena ikan aktif bergerak berenang kesana-kemari sehingga laju metabolismenya jauh lebih tinggi dibandingkan organisme bentik yang relatif diam",
+            "Karena insang ikan tidak dapat menyerap oksigen di perairan bersalinitas tinggi",
+            "Karena organisme bentik melakukan fotosintesis untuk menghasilkan oksigen sendiri",
+            "Karena tekanan hidrostatik di permukaan lebih besar daripada di dasar laut"
+        ],
+        kunci_jawaban: "Karena ikan aktif bergerak berenang kesana-kemari sehingga laju metabolismenya jauh lebih tinggi dibandingkan organisme bentik yang relatif diam"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan durasi kejadiannya, kondisi hipoksia yang berlangsung secara terus-menerus sepanjang tahun seperti yang terjadi di Laut Hitam (Black Sea), Kyllaren Fjord (Norwegia), dan Cariaco Basin (Venezuela) dikategorikan sebagai...",
+        pilihan: [
+            "Permanent hypoxia",
+            "Seasonal hypoxia",
+            "Temporal hypoxia",
+            "Diurnal hypoxia"
+        ],
+        kunci_jawaban: "Permanent hypoxia"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Wilayah perairan seperti Teluk Chesapeake (USA), Laut Baltik (Eropa Utara), dan Laut Pedalaman Seto (Jepang) mengalami penurunan oksigen di bawah 2 mg/L hanya pada bulan-bulan tertentu (sekitar Mei–Agustus). Fenomena ini disebut...",
+        pilihan: [
+            "Seasonal hypoxia",
+            "Permanent hypoxia",
+            "Episodic anoxia",
+            "Upwelling hypoxia"
+        ],
+        kunci_jawaban: "Seasonal hypoxia"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Bagaimana hubungan antara temperatur air laut dengan kadar oksigen terlarut (DO) berdasarkan grafik musiman Schmidt et al. (2016)?",
+        pilihan: [
+            "Kadar oksigen terlarut rendah pada musim panas (suhu tinggi) dan tinggi pada musim dingin (suhu rendah)",
+            "Kadar oksigen terlarut tinggi pada musim panas (suhu tinggi) dan rendah pada musim dingin (suhu rendah)",
+            "Kadar oksigen terlarut tidak dipengaruhi oleh perubahan temperatur musiman",
+            "Kadar oksigen terlarut mencapai maksimum tepat saat suhu air mencapai puncak tertingginya di bulan Juli"
+        ],
+        kunci_jawaban: "Kadar oksigen terlarut rendah pada musim panas (suhu tinggi) dan tinggi pada musim dingin (suhu rendah)"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Apa peran stratifikasi kolom air dalam pembentukan dead zones di perairan pesisir pada musim panas?",
+        pilihan: [
+            "Air tawar sungai yang hangat dan berdensitas ringan berada di atas air laut yang dingin dan asin sehingga menghalangi percampuran vertikal dan suplai oksigen ke lapisan dasar",
+            "Air tawar sungai yang berat tenggelam ke dasar laut dan mendorong air asin yang kaya oksigen ke atmosfer",
+            "Stratifikasi mempercepat arus konveksi vertikal sehingga bakteri pengurai tidak dapat hidup di dasar laut",
+            "Stratifikasi meningkatkan kelarutan oksigen di lapisan dasar laut secara drastis"
+        ],
+        kunci_jawaban: "Air tawar sungai yang hangat dan berdensitas ringan berada di atas air laut yang dingin dan asin sehingga menghalangi percampuran vertikal dan suplai oksigen ke lapisan dasar"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Wilayah muara sungai besar di Amerika Serikat manakah yang menerima limpasan nutrien dari daerah aliran sungai Missouri, Upper/Lower Mississippi, dan Ohio-Tennessee sehingga menjadi salah satu lokasi dead zone paling sering terjadi di dunia?",
+        pilihan: [
+            "Northern Gulf of Mexico (Teluk Meksiko bagian utara)",
+            "Oregon Coast",
+            "Santa Barbara Channel",
+            "Great Barrier Reef"
+        ],
+        kunci_jawaban: "Northern Gulf of Mexico (Teluk Meksiko bagian utara)"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Pada peta sebaran dead zone di dasar Laut Baltik tahun 2012 (Carstensen et al., 2014), warna merah menunjukkan wilayah yang mengalami kondisi..., sedangkan warna hitam menunjukkan wilayah yang mengalami kondisi...",
+        pilihan: [
+            "Merah = hypoxia, Hitam = anoxia",
+            "Merah = anoxia, Hitam = hypoxia",
+            "Merah = oligotropik, Hitam = mesotropik",
+            "Merah = upwelling, Hitam = downwelling"
+        ],
+        kunci_jawaban: "Merah = hypoxia, Hitam = anoxia"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan Tabel Tingkat Kesuburan Perairan Danau dan Waduk di Indonesia (Sulaiman et al., 2020), waduk manakah di Jawa Barat yang berstatus trofik 'hipereutrofik'?",
+        pilihan: [
+            "Waduk Cirata",
+            "Waduk Djuanda",
+            "Danau Toba",
+            "Danau Singkarak"
+        ],
+        kunci_jawaban: "Waduk Cirata"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Kasus kematian ribuan ikan mendadak bercampur sampah di pesisir Kelurahan Sasa, Kota Ternate pada September 2023 merupakan salah satu contoh dampak eutrofikasi dan penurunan oksigen di perairan Indonesia. Selain Pantai Sasa, lokasi pesisir Indonesia lain yang tercatat mengalami kematian massal ikan adalah...",
+        pilihan: [
+            "Teluk Jakarta, Teluk Lampung, dan Pantai Lut Aceh",
+            "Teluk Cenderawasih, Selat Bali, dan Laut Sawu",
+            "Selat Sunda, Teluk Bone, dan Laut Timor",
+            "Perairan Natuna, Selat Karimata, dan Laut Arafura"
+        ],
+        kunci_jawaban: "Teluk Jakarta, Teluk Lampung, dan Pantai Lut Aceh"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Manakah yang termasuk contoh lokasi terjadinya Temporary Hypoxia (hipoksia sesaat) berdasarkan peta distribusi global?",
+        pilihan: [
+            "Oregon Coast (USA), Tokyo Bay (Jepang), dan Peru/Chile Upwelling Region",
+            "Black Sea (Eropa) dan Cariaco Basin (Venezuela)",
+            "Baltic Sea dan Chesapeake Bay",
+            "Danau Toba dan Waduk Gajah Mungkur"
+        ],
+        kunci_jawaban: "Oregon Coast (USA), Tokyo Bay (Jepang), dan Peru/Chile Upwelling Region"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Bagaimana dampak Harmful Algal Blooms (HABs) terhadap sektor pengolahan air dan ekosistem bawah air?",
+        pilihan: [
+            "Menyumbat sistem penyaringan pengolahan air, mengurangi visibilitas penyelaman, dan menghalangi penetrasi sinar matahari ke kolom air",
+            "Meningkatkan kejernihan air sehingga terumbu karang tumbuh lebih cepat",
+            "Menetralkan racun logam berat di dasar perairan sehingga kerang aman dikonsumsi",
+            "Meningkatkan kadar oksigen terlarut di dasar laut pada malam hari"
+        ],
+        kunci_jawaban: "Menyumbat sistem penyaringan pengolahan air, mengurangi visibilitas penyelaman, dan menghalangi penetrasi sinar matahari ke kolom air"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Faktor-faktor pendorong utama yang menyebabkan lonjakan kejadian eutrofikasi dan HABs di kawasan Asia dan Afrika dalam beberapa dekade terakhir adalah...",
+        pilihan: [
+            "Pencemaran nutrisi akibat urbanisasi, pembuangan limbah domestik/industri, dan ekspansi pertanian",
+            "Penurunan suhu permukaan laut global dan berkurangnya curah hujan",
+            "Peningkatan populasi ikan predator besar di wilayah pesisir",
+            "Berkurangnya aktivitas pelayaran dan pembangunan pelabuhan"
+        ],
+        kunci_jawaban: "Pencemaran nutrisi akibat urbanisasi, pembuangan limbah domestik/industri, dan ekspansi pertanian"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Tiga sumber utama masuknya nutrien secara alami pada proses Natural Eutrophication adalah...",
+        pilihan: [
+            "Pelapukan batuan, limpasan pupuk alami dari darat saat musim hujan, dan deposisi atmosfer (gas alami atau letusan gunung berapi)",
+            "Limbah detergen rumah tangga, pipa pembuangan pabrik kimia, dan kebocoran tangki septik",
+            "Tumpahan minyak kapal tanker, limbah tambang emas, dan pengerukan pasir laut",
+            "Pembuangan air balas kapal dan limbah plastik perkotaan"
+        ],
+        kunci_jawaban: "Pelapukan batuan, limpasan pupuk alami dari darat saat musim hujan, dan deposisi atmosfer (gas alami atau letusan gunung berapi)"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Manakah di bawah ini yang termasuk ke dalam kategori Point Sources (sumber pencemar yang dapat dideteksi lokasi titik keluarnya secara spesifik) dalam cultural eutrophication?",
+        pilihan: [
+            "Pipa pembuangan limbah industri dan instalasi pengolahan limbah rumah tangga",
+            "Erosi tanah dari lahan gundul yang luas",
+            "Deposisi polutan dari atmosfer",
+            "Limpasan air hujan dari seluruh area pertanian"
+        ],
+        kunci_jawaban: "Pipa pembuangan limbah industri dan instalasi pengolahan limbah rumah tangga"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Dalam skema dampak eutrofikasi pada ekosistem perairan dangkal (US EnvGuide), pertumbuhan fitoplankton yang padat di permukaan dan menempel pada lamun/rumput rawa (sedgegrass) menyebabkan...",
+        pilihan: [
+            "Terhalangnya sinar matahari sehingga tumbuhan dasar mati dan membusuk, menghilangkan habitat, sumber makanan, serta produksi oksigen",
+            "Meningkatnya populasi ikan predator karena lamun tumbuh sangat subur",
+            "Menurunnya suhu air secara ekstrem hingga membekukan dasar danau",
+            "Bertambahnya kejernihan kolom air hingga ke dasar perairan"
+        ],
+        kunci_jawaban: "Terhalangnya sinar matahari sehingga tumbuhan dasar mati dan membusuk, menghilangkan habitat, sumber makanan, serta produksi oksigen"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan tabel tingkat kesuburan perairan di Indonesia (Sulaiman et al., 2020), waduk manakah yang memiliki status trofik paling rendah (mesotrofik) dibandingkan Waduk Cirata dan Saguling?",
+        pilihan: [
+            "Waduk Djuanda",
+            "Danau Maninjau",
+            "Waduk Gajah Mungkur",
+            "Waduk Kedung Ombo"
+        ],
+        kunci_jawaban: "Waduk Djuanda"
+    },
+    {
+        kategori: "Eutrofikasi dan Dead Zones",
+        tipe: "pg",
+        pertanyaan: "Mengapa pulau-pulau kecil di Indonesia rentan mengalami proses eutrofikasi dengan lebih cepat ketika terjadi pembangunan yang tidak terencana?",
+        pilihan: [
+            "Karena pengelolaan limbah yang buruk pada ruang daratan dan perairan pesisir yang terbatas menyebabkan akumulasi nutrien secara cepat",
+            "Karena pulau-pulau kecil tidak memiliki arus laut sama sekali",
+            "Karena curah hujan di pulau kecil selalu nol sepanjang tahun",
+            "Karena pulau-pulau kecil dikelilingi oleh air tawar murni"
+        ],
+        kunci_jawaban: "Karena pengelolaan limbah yang buruk pada ruang daratan dan perairan pesisir yang terbatas menyebabkan akumulasi nutrien secara cepat"
+    },
+
+    // =========================================================================
+    // MATERI 4: Tailing & Submarine Tailing Disposal (STD) (25 Soal PG)
+    // =========================================================================
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Apakah yang dimaksud dengan tailing dalam kegiatan industri pertambangan?",
+        pilihan: [
+            "Limbah berbutir halus yang tersisa setelah pemisahan/ekstraksi mineral atau logam berharga dari bijih (ore)",
+            "Lapisan tanah penutup (overburden) dan batuan yang digali sebelum mencapai urat bijih",
+            "Logam murni hasil peleburan yang siap dipasarkan ke industri",
+            "Air hujan alami yang tertampung di kolam bekas galian tambang"
+        ],
+        kunci_jawaban: "Limbah berbutir halus yang tersisa setelah pemisahan/ekstraksi mineral atau logam berharga dari bijih (ore)"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Pada tambang terbuka (open-pit mining) modern seperti tambang tembaga, berapakah perkiraan rasio limbah terhadap produk logam yang dihasilkan?",
+        pilihan: [
+            "Sekitar 99 ton limbah untuk setiap 1 ton tembaga yang dihasilkan",
+            "Sekitar 1 ton limbah untuk setiap 99 ton tembaga yang dihasilkan",
+            "Sekitar 5 ton limbah untuk setiap 10 ton tembaga yang dihasilkan",
+            "Sekitar 50 ton limbah untuk setiap 50 ton tembaga yang dihasilkan"
+        ],
+        kunci_jawaban: "Sekitar 99 ton limbah untuk setiap 1 ton tembaga yang dihasilkan"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Bagaimana proses terbentuknya Air Asam Tambang (Acid Mine Drainage / AMD) dari limbah tailing?",
+        pilihan: [
+            "Mineral sulfida (seperti pirit) dalam tailing terpapar udara sehingga teroksidasi dan bereaksi dengan air membentuk asam sulfat beracun",
+            "Mineral karbonat dalam tailing larut dalam air laut yang bersifat basa membentuk asam klorida",
+            "Reaksi antara logam emas murni dengan gas nitrogen di atmosfer",
+            "Proses pencampuran tailing dengan semen untuk penimbunan bawah tanah"
+        ],
+        kunci_jawaban: "Mineral sulfida (seperti pirit) dalam tailing terpapar udara sehingga teroksidasi dan bereaksi dengan air membentuk asam sulfat beracun"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Menurut Ellis dkk. (1995a), manakah syarat dan batasan yang benar mengenai Submarine Tailing Disposal (STD)?",
+        pilihan: [
+            "STD adalah pembuangan tailing ke perairan dalam di bawah permukaan laut dan TIDAK mencakup pembuangan di laut dangkal, pantai, atau sungai",
+            "STD mencakup pembuangan langsung limbah tambang ke aliran sungai dan pesisir pantai",
+            "STD sangat ideal diterapkan pada perairan yang sangat jauh dari pantai dan memiliki dasar laut yang datar tanpa kemiringan",
+            "STD terbukti tidak pernah menimbulkan dampak lingkungan apa pun di seluruh dunia"
+        ],
+        kunci_jawaban: "STD adalah pembuangan tailing ke perairan dalam di bawah permukaan laut dan TIDAK mencakup pembuangan di laut dangkal, pantai, atau sungai"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Sebelum dialirkan melalui pipa bawah laut pada sistem STD/DSTP, tailing terlebih dahulu dialirkan ke dalam tangki pencampur (mixing / de-aeration tank) di tepi pantai untuk tujuan...",
+        pilihan: [
+            "Menghilangkan gelembung udara (de-aerasi) dan mencampurnya dengan air laut agar densitasnya meningkat sehingga dapat tenggelam ke dasar laut dalam",
+            "Memanaskan tailing hingga mendidih agar seluruh logam berat menguap ke atmosfer",
+            "Memisahkan pasir silika murni untuk dijual sebagai bahan bangunan",
+            "Menambahkan oksigen terlarut agar tailing mengapung di zona eufotik"
+        ],
+        kunci_jawaban: "Menghilangkan gelembung udara (de-aerasi) dan mencampurnya dengan air laut agar densitasnya meningkat sehingga dapat tenggelam ke dasar laut dalam"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Aliran koheren campuran sedimen tailing dan air yang bergerak menuruni lereng dasar laut karena densitasnya lebih berat daripada air laut di sekitarnya disebut...",
+        pilihan: [
+            "Turbidity current / Density current",
+            "Thermohaline circulation",
+            "Ekman transport",
+            "Geostrophic current"
+        ],
+        kunci_jawaban: "Turbidity current / Density current"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Berapakah kemiringan (slope) dasar laut minimal yang dipersyaratkan dalam desain teknis STD agar aliran densitas tailing dapat bergerak menuruni lereng menjauhi ujung pipa?",
+        pilihan: [
+            "Minimal 12%",
+            "Minimal 1%",
+            "Minimal 45%",
+            "Minimal 0,5%"
+        ],
+        kunci_jawaban: "Minimal 12%"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Fenomena terlepasnya partikel-partikel halus tailing dari aliran arus densitas utama saat keluar dari pipa atau saat melewati diskontinuitas lapisan air (termoklin/piknoklin) sehingga melayang terbawa arus hingga ratusan kilometer disebut...",
+        pilihan: [
+            "Plume shearing",
+            "Benthic recolonization",
+            "Acid rock drainage",
+            "Bioaccumulation"
+        ],
+        kunci_jawaban: "Plume shearing"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Mengapa asumsi perusahaan tambang bahwa lapisan termoklin berfungsi sebagai penghalang kedap (impermeable barrier) bagi tailing sering kali gagal di lapangan?",
+        pilihan: [
+            "Karena kedalaman dan ketebalan termoklin berubah-ubah secara musiman, bahkan dapat runtuh (collapse), serta adanya energi gelombang internal (internal waves) dan upwelling yang dapat mengangkat tailing ke lapisan permukaan",
+            "Karena lapisan termoklin hanya terdapat pada kedalaman lebih dari 4.000 meter",
+            "Karena suhu air di bawah termoklin jauh lebih panas daripada di permukaan",
+            "Karena partikel tailing memiliki densitas yang lebih ringan daripada udara"
+        ],
+        kunci_jawaban: "Karena kedalaman dan ketebalan termoklin berubah-ubah secara musiman, bahkan dapat runtuh (collapse), serta adanya energi gelombang internal (internal waves) dan upwelling yang dapat mengangkat tailing ke lapisan permukaan"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Dalam kasus pembuangan tailing bawah laut PT Newmont Nusa Tenggara (Tambang Batu Hijau, Sumbawa), ke manakah padatan tailing terakumulasi di dasar laut?",
+        pilihan: [
+            "Menuruni Ngarai Senunu (Senunu Canyon) hingga kedalaman 3.000–4.000 meter menuju tepi Cekungan Lombok",
+            "Mengendap di perairan dangkal Teluk Buyat pada kedalaman 18 meter",
+            "Dialirkan langsung ke Sungai Ajkwa dan Otomina di Papua",
+            "Ditimbun di danau bekas galian tambang di daratan Sumbawa"
+        ],
+        kunci_jawaban: "Menuruni Ngarai Senunu (Senunu Canyon) hingga kedalaman 3.000–4.000 meter menuju tepi Cekungan Lombok"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Pada sistem perpipaan tailing di darat (onshore pipe sepanjang 6 km) milik PT Newmont Nusa Tenggara (Tambang Batu Hijau), bagaimanakah mekanisme pengaliran tailing menuju laut?",
+        pilihan: [
+            "Mengalir secara gravitasi (tanpa pompa) dengan menjaga kestabilan level Deaeration Box pada 80%",
+            "Dipompa menggunakan pompa bertekanan tinggi dari dasar laut menuju puncak bukit",
+            "Diangkut menggunakan kapal tongkang setiap hari menuju laut lepas",
+            "Dialirkan melalui kanal terbuka tanpa pipa hingga ke bibir pantai"
+        ],
+        kunci_jawaban: "Mengalir secara gravitasi (tanpa pompa) dengan menjaga kestabilan level Deaeration Box pada 80%"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Pada kasus pembuangan tailing PT Newmont Minahasa Raya (NMR) di Teluk Buyat, Sulawesi Utara (1996–2004), berapakah kedalaman ujung pipa pembuangan tailing yang menuai kontroversi karena dinilai terlalu dangkal?",
+        pilihan: [
+            "82 meter (pada jarak sekitar 900 meter dari tepi laut)",
+            "1.500 meter (pada jarak 10 km dari tepi laut)",
+            "3.500 meter di dalam palung laut",
+            "15 meter tepat di atas terumbu karang"
+        ],
+        kunci_jawaban: "82 meter (pada jarak sekitar 900 meter dari tepi laut)"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data pemantauan kinerja detoksifikasi PT NMR pada bulan Oktober 1998, kejanggalan apa yang ditemukan pada konsentrasi merkuri (Hg) sebelum dan sesudah proses detoksifikasi?",
+        pilihan: [
+            "Konsentrasi Hg justru meningkat dari 0,3–0,9 ppb (detox feed) menjadi 2,12–5,11 ppb (final tails) akibat sistem detoksifikasi yang tidak stabil",
+            "Konsentrasi Hg berhasil diturunkan hingga tepat 0,00 ppb setiap harinya",
+            "Konsentrasi Hg berubah seluruhnya menjadi mineral emas murni",
+            "Tidak ditemukan kandungan merkuri maupun arsenik sama sekali dalam tailing"
+        ],
+        kunci_jawaban: "Konsentrasi Hg justru meningkat dari 0,3–0,9 ppb (detox feed) menjadi 2,12–5,11 ppb (final tails) akibat sistem detoksifikasi yang tidak stabil"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan hasil studi oseanografi CTD oleh Prisetiahadi dan Yanaga (2008) di Teluk Buyat, berapakah kedalaman minimum ujung pipa tailing yang seharusnya direkomendasikan agar berada di bawah variasi musiman lapisan termoklin?",
+        pilihan: [
+            "Minimal 135 meter (membutuhkan panjang pipa minimal 5 km)",
+            "Minimal 50 meter (panjang pipa 500 meter)",
+            "Minimal 82 meter (panjang pipa 900 meter)",
+            "Minimal 20 meter (panjang pipa 100 meter)"
+        ],
+        kunci_jawaban: "Minimal 135 meter (membutuhkan panjang pipa minimal 5 km)"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Dalam studi dampak logam berat terhadap biota laut dan kesehatan manusia, senyawa protein di dalam tubuh organisme yang berfungsi mengikat, menyimpan, dan menyekap logam berat sehingga terakumulasi dalam jaringan biota disebut...",
+        pilihan: [
+            "Metallothionein",
+            "Hemoglobin",
+            "Klorofil-a",
+            "Fikosianin"
+        ],
+        kunci_jawaban: "Metallothionein"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data kondisi sosial ekonomi masyarakat Buyat Pantai, bagaimanakah dampak beroperasinya pembuangan tailing ke laut (STD) terhadap jumlah jenis ikan tangkapan dan pendapatan rata-rata nelayan?",
+        pilihan: [
+            "Jenis ikan tangkapan turun dari 59 jenis menjadi 13 jenis, dan penghasilan turun dari Rp 500.000 menjadi Rp 100.000 per bulan per keluarga",
+            "Jenis ikan tangkapan meningkat dari 13 jenis menjadi 59 jenis, namun harga jual ikan menurun",
+            "Tidak terjadi perubahan jumlah jenis ikan tangkapan maupun lokasi penangkapan nelayan",
+            "Penghasilan nelayan meningkat dua kali lipat karena ikan berkumpul di sekitar pipa tailing"
+        ],
+        kunci_jawaban: "Jenis ikan tangkapan turun dari 59 jenis menjadi 13 jenis, dan penghasilan turun dari Rp 500.000 menjadi Rp 100.000 per bulan per keluarga"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Dalam struktur limbah tambang emas (Lasut dan Kumurur), mineral pengotor beracun yang mengandung unsur Arsenik (As) dan Merkuri (Hg) pada fraksi padat tailing adalah...",
+        pilihan: [
+            "Arsenopirit & Realgar (mengandung As) serta Cinnabar (mengandung Hg)",
+            "Kalsit & Dolomit (mengandung Ca) serta Halit (mengandung Na)",
+            "Hematit & Magnetit (mengandung Fe) serta Gibbsit (mengandung Al)",
+            "Kuarsa & Feldspar (mengandung Si)"
+        ],
+        kunci_jawaban: "Arsenopirit & Realgar (mengandung As) serta Cinnabar (mengandung Hg)"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Bagaimana mekanisme biologis yang dapat memindahkan logam berat dari tailing di laut dalam naik kembali ke lapisan permukaan dan masuk ke rantai makanan manusia?",
+        pilihan: [
+            "Melalui migrasi vertikal (vertical migration) plankton dan ikan yang menyerap logam berat di kedalaman lalu naik ke lapisan atas atau dimangsa ikan pelagis",
+            "Melalui proses fotosintesis karang di dasar palung laut",
+            "Melalui penguapan logam berat bersama uap air laut membentuk awan hujan",
+            "Melalui pembekuan air laut di daerah tropis"
+        ],
+        kunci_jawaban: "Melalui migrasi vertikal (vertical migration) plankton dan ikan yang menyerap logam berat di kedalaman lalu naik ke lapisan atas atau dimangsa ikan pelagis"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan Tabel 2 (Kwong et al., 2019) yang membandingkan DSTP dan pembuangan tailing di darat (on-land disposal), manakah yang merupakan keunggulan utama metode DSTP?",
+        pilihan: [
+            "Jejak lahan daratan yang dibutuhkan kecil (small terrestrial footprint), biaya operasional rendah, dan risiko Acid Rock Drainage (ARD) minimal",
+            "Tailing mudah diambil kembali untuk didaur ulang (re-use) dan tidak berdampak pada fauna bentik",
+            "Dapat diterapkan di semua lokasi tambang meskipun berada jauh di tengah benua",
+            "Tidak memerlukan investigasi lingkungan pra-penambangan yang mahal"
+        ],
+        kunci_jawaban: "Jejak lahan daratan yang dibutuhkan kecil (small terrestrial footprint), biaya operasional rendah, dan risiko Acid Rock Drainage (ARD) minimal"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Dalam skema terpadu pengelolaan limbah penambangan laut dalam (Deep Sea Mining) menurut Ma et al. (2017), sistem yang menggabungkan pembuangan bawah laut, penimbunan kembali (backfill), bendungan darat, dan pemanfaatan ulang tailing disebut...",
+        pilihan: [
+            "SBDR (Submarine-Backfill-Dam-Reuse disposal)",
+            "CTD (Coastal Tailing Disposal)",
+            "AMD (Acid Mine Drainage)",
+            "PRO (Pressure Retarded Osmosis)"
+        ],
+        kunci_jawaban: "SBDR (Submarine-Backfill-Dam-Reuse disposal)"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Pembuangan tailing ke laut secara garis besar terbagi menjadi tiga metode berdasarkan kedalaman dan lokasinya, yaitu...",
+        pilihan: [
+            "Coastal/Marine Tailing Disposal (CTD/MTD), Submarine Tailing Disposal (STD), dan Deep-Sea Tailing Placement (DSTP)",
+            "Open-pit Tailing, Underground Tailing, dan Riverine Tailing",
+            "Surface Plume Disposal, Thermocline Disposal, dan Abyssal Disposal",
+            "Primary Tailing, Secondary Tailing, dan Tertiary Tailing"
+        ],
+        kunci_jawaban: "Coastal/Marine Tailing Disposal (CTD/MTD), Submarine Tailing Disposal (STD), dan Deep-Sea Tailing Placement (DSTP)"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan Tabel 1 (Williams & Williams, 2004) mengenai pengeringan dan pengentalan tailing, jenis tailing manakah yang memiliki persentase padatan tertinggi setelah dikentalkan menjadi pasta (75% padat)?",
+        pilihan: [
+            "Tailing metal dasar (75% padat) dan tailing emas (72% padat)",
+            "Lenderan pasir mineral (24% padat)",
+            "Lumpur bauksit merah (45% padat)",
+            "Tailing nikel (45–55% padat)"
+        ],
+        kunci_jawaban: "Tailing metal dasar (75% padat) dan tailing emas (72% padat)"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Menurut Dold (2014), kelompok mineral sulfida (seperti Pyrite, Chalcopyrite, Arsenopyrite) berada dalam kondisi stabil apabila ditempatkan pada lingkungan...",
+        pilihan: [
+            "Lingkungan reduksi (reducing environment) di bawah tutupan air dengan kadar oksigen rendah sehingga mencegah oksidasi dan pembentukan AMD",
+            "Lingkungan oksidasi terbuka yang terpapar udara bebas dan air hujan",
+            "Lingkungan asam kuat dengan kehadiran ion Fe³⁺ melimpah",
+            "Lingkungan kering di permukaan gurun pasir"
+        ],
+        kunci_jawaban: "Lingkungan reduksi (reducing environment) di bawah tutupan air dengan kadar oksigen rendah sehingga mencegah oksidasi dan pembentukan AMD"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Selain melalui sistem detoksifikasi kimia, pemanfaatan ulang (tailings reuse) dapat dilakukan sebagai solusi pengelolaan tailing di darat, yaitu dengan cara...",
+        pilihan: [
+            "Mencampur tailing dengan semen untuk penimbunan kembali (backfill) rongga tambang bawah tanah atau memanfaatkannya sebagai material agregat infrastruktur jalan",
+            "Membuang tailing mentah ke aliran sungai terdekat saat musim hujan",
+            "Membakar tailing di udara terbuka untuk menghasilkan energi listrik",
+            "Melarutkan tailing ke dalam air tanah untuk irigasi pertanian"
+        ],
+        kunci_jawaban: "Mencampur tailing dengan semen untuk penimbunan kembali (backfill) rongga tambang bawah tanah atau memanfaatkannya sebagai material agregat infrastruktur jalan"
+    },
+    {
+        kategori: "Tailing & Submarine Tailing Disposal (STD)",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan penelitian yang dikutip dalam materi Tailing (ITB), inovasi teknologi biologis apa yang dapat digunakan sebagai filter untuk menangani limbah logam berat dari tailing?",
+        pilihan: [
+            "Reaktor filter mikroalga yang dilengkapi lapisan jaring dan penyangga",
+            "Penebaran benih ikan predator di sekitar pipa pembuangan",
+            "Penanaman lamun di kedalaman 2.000 meter",
+            "Penggunaan terumbu karang buatan dari plastik"
+        ],
+        kunci_jawaban: "Reaktor filter mikroalga yang dilengkapi lapisan jaring dan penyangga"
+    },
+
+    // =========================================================================
+    // MATERI 5: Overfishing dan Overhunting (25 Soal PG)
+    // =========================================================================
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Apakah yang dimaksud dengan 'Overfishing secara biologi' menurut materi Oseanografi Lingkungan?",
+        pilihan: [
+            "Kondisi di mana tingkat kematian ikan akibat penangkapan mencapai level yang menyebabkan pertumbuhan biomassa populasi ikan menjadi turun",
+            "Penangkapan ikan menggunakan alat tangkap ramah lingkungan di bawah batas kuota lestari",
+            "Meningkatnya populasi ikan predator besar akibat berkurangnya ikan kecil",
+            "Proses budidaya ikan di tambak pesisir yang melebihi kapasitas pasar"
+        ],
+        kunci_jawaban: "Kondisi di mana tingkat kematian ikan akibat penangkapan mencapai level yang menyebabkan pertumbuhan biomassa populasi ikan menjadi turun"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Dalam istilah perikanan tangkap, fenomena alat tangkap (seperti jaring atau bubu) yang hilang, dibuang, atau tertinggal di laut dan terus menjerat serta membunuh ikan dan biota laut secara sia-sia disebut...",
+        pilihan: [
+            "Ghost fishing",
+            "Bycatch discard",
+            "Bottom trawling",
+            "Recruitment failure"
+        ],
+        kunci_jawaban: "Ghost fishing"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data statistik perikanan global (1990 hingga 2017/2018), bagaimanakah perubahan persentase stok ikan dunia yang masih berada dalam batas berkelanjutan secara biologis (biologically sustainable levels)?",
+        pilihan: [
+            "Menurun dari 90% (tahun 1990) menjadi 65,8% (tahun 2017)",
+            "Meningkat dari 65,8% (tahun 1990) menjadi 90% (tahun 2017)",
+            "Stabil tetap di angka 84% sejak tahun 1990 hingga 2018",
+            "Menurun dari 50% (tahun 1990) menjadi 10% (tahun 2017)"
+        ],
+        kunci_jawaban: "Menurun dari 90% (tahun 1990) menjadi 65,8% (tahun 2017)"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Dalam dinamika stok ikan di suatu perairan, istilah 'Recruitment' didefinisikan sebagai...",
+        pilihan: [
+            "Jumlah ikan muda (hasil pemijahan) yang berhasil bertahan hidup hingga tumbuh memasuki ukuran yang dapat ditangkap oleh perikanan",
+            "Jumlah total telur yang dihasilkan oleh induk ikan saat musim pemijahan",
+            "Jumlah kapal penangkap ikan baru yang mendapatkan izin operasi dari pemerintah",
+            "Angka kematian alami ikan akibat pemangsaan dan penyakit"
+        ],
+        kunci_jawaban: "Jumlah ikan muda (hasil pemijahan) yang berhasil bertahan hidup hingga tumbuh memasuki ukuran yang dapat ditangkap oleh perikanan"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan kurva hubungan antara Hasil Tangkapan (Catch) dan Upaya Penangkapan (Effort), titik puncak kurva yang menunjukkan jumlah tangkapan terbesar yang dapat diambil secara terus-menerus tanpa mengurangi kelestarian populasi ikan disebut...",
+        pilihan: [
+            "Maximum Sustainable Yield (MSY)",
+            "Economic Discard Limit",
+            "Underfishing Equilibrium",
+            "Mean Trophic Level"
+        ],
+        kunci_jawaban: "Maximum Sustainable Yield (MSY)"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Dalam diagram 'Ecosystem Overfishing' (Pauly et al., 1998; Goñi, 2000), penangkapan ikan yang berlebihan secara terus-menerus pada ikan-ikan predator berukuran besar menyebabkan fenomena pergeseran rantai makanan yang disebut...",
+        pilihan: [
+            "Decline in mean trophic level (penurunan tingkat trofik rata-rata)",
+            "Increase in spawning biomass",
+            "Habitat restoration",
+            "Zero collateral mortality"
+        ],
+        kunci_jawaban: "Decline in mean trophic level (penurunan tingkat trofik rata-rata)"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Bagaimana perbedaan dampak antara 'Natural Selection' dan 'Fisheries Selection' terhadap struktur ukuran populasi ikan setelah beberapa generasi?",
+        pilihan: [
+            "Fisheries selection menargetkan ikan berukuran paling besar sehingga populasi didominasi ikan berukuran kecil dan produksi total telur menurun drastis",
+            "Fisheries selection hanya menangkap ikan kecil sehingga populasi ikan raksasa meningkat pesat",
+            "Natural selection menghilangkan seluruh ikan dewasa dalam satu generasi",
+            "Fisheries selection meningkatkan keragaman genetik dan ukuran maksimal ikan"
+        ],
+        kunci_jawaban: "Fisheries selection menargetkan ikan berukuran paling besar sehingga populasi didominasi ikan berukuran kecil dan produksi total telur menurun drastis"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan Keputusan Menteri Kelautan dan Perikanan No. 19 Tahun 2022 tentang tingkat pemanfaatan ikan pelagis besar di WPP-RI, manakah kategori status pemanfaatan yang menunjukkan kondisi 'Over-exploited' sehingga upaya penangkapan harus dikurangi?",
+        pilihan: [
+            "Tingkat pemanfaatan ≥ 1 (ditandai warna merah pada peta, seperti WPP 571, 572, dan 712)",
+            "Tingkat pemanfaatan < 0,5 (ditandai warna hijau pada peta)",
+            "Tingkat pemanfaatan antara 0,5 hingga < 1 (ditandai warna kuning pada peta)",
+            "Tingkat pemanfaatan = 0 (tidak ada aktivitas penangkapan)"
+        ],
+        kunci_jawaban: "Tingkat pemanfaatan ≥ 1 (ditandai warna merah pada peta, seperti WPP 571, 572, dan 712)"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Manakah kelompok jenis ikan yang termasuk ke dalam kategori 'Ikan Demersal Besar' yang umumnya hidup soliter di dekat dasar perairan Indonesia?",
+        pilihan: [
+            "Kerapu sunu, kakap putih, ikan napoleon, dan pari burung",
+            "Tuna sirip biru, cakalang, marlin, dan tenggiri",
+            "Sardinella lemuru, ikan layang, dan kembung lelaki",
+            "Cumi-cumi, sotong, kerang darah, dan tiram"
+        ],
+        kunci_jawaban: "Kerapu sunu, kakap putih, ikan napoleon, dan pari burung"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Alat penangkap ikan berbentuk empat persegi panjang tanpa kantong yang dilengkapi banyak cincin di bagian bawahnya untuk mengurung gerombolan ikan pelagis permukaan disebut...",
+        pilihan: [
+            "Pukat Cincin (Purse Seine)",
+            "Pukat Tarik (Trawl)",
+            "Jaring Insang (Gillnet)",
+            "Bubu (Portable Trap)"
+        ],
+        kunci_jawaban: "Pukat Cincin (Purse Seine)"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Alat tangkap jaring berbentuk empat persegi panjang yang dipasang secara menetap atau hanyut dengan pelampung di tali ris atas dan pemberat di tali ris bawah sehingga ikan tertangkap karena tersangkut pada mata jaring adalah...",
+        pilihan: [
+            "Jaring Insang (Gillnet)",
+            "Jaring Angkat (Lift Net / Bagan)",
+            "Rawai Tuna (Longline)",
+            "Jala Tebar (Cast Net)"
+        ],
+        kunci_jawaban: "Jaring Insang (Gillnet)"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Dalam rekayasa genetika spesies marikultur, tiram (oyster) direkayasa agar memiliki 3 set kromosom (triploid, sedangkan normalnya 2 set kromosom) dengan tujuan utama...",
+        pilihan: [
+            "Mengubah rasa jaringan dagingnya menjadi lebih enak serta mempercepat pertumbuhan ukuran tubuh karena steril",
+            "Membuat cangkang tiram berubah warna menjadi transparan",
+            "Membuat tiram mampu hidup di daratan kering tanpa air laut",
+            "Menghilangkan seluruh kandungan protein di dalam daging tiram"
+        ],
+        kunci_jawaban: "Mengubah rasa jaringan dagingnya menjadi lebih enak serta mempercepat pertumbuhan ukuran tubuh karena steril"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Menurut definisi IUCN WCPA (2018) dan Permen-KP No. 31/2020, apakah fungsi utama dari penetapan Marine Protected Areas (MPAs / Kawasan Konservasi Perairan) sebagai solusi mengatasi overfishing?",
+        pilihan: [
+            "Melindungi ruang geografis laut tertentu secara hukum agar populasi dan ukuran ikan pulih serta menjadi sumber (spillover) yang mengisi kembali stok ikan di area sekitarnya",
+            "Mengizinkan kapal pukat harimau beroperasi tanpa batas kuota di zona inti konservasi",
+            "Mengubah seluruh kawasan terumbu karang menjadi tambak udang intensif",
+            "Menghapus seluruh hak akses nelayan tradisional di zona ekonomi eksklusif"
+        ],
+        kunci_jawaban: "Melindungi ruang geografis laut tertentu secara hukum agar populasi dan ukuran ikan pulih serta menjadi sumber (spillover) yang mengisi kembali stok ikan di area sekitarnya"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Meskipun akuakultur (perikanan budidaya) tumbuh 3 kali lebih cepat daripada pertanian untuk memenuhi kebutuhan pangan laut, manakah risiko lingkungan yang dapat ditimbulkan oleh akuakultur laut (marine aquaculture)?",
+        pilihan: [
+            "Pencemaran limbah pakan dan kotoran ikan (eutrofikasi), pelepasan antibiotik ke alam liar, penyebaran penyakit/parasit, serta lepasnya spesies non-asli",
+            "Menurunnya kadar nutrien di perairan pesisir hingga menjadi sangat oligotropik",
+            "Berhentinya seluruh arus pasang surut di sekitar keramba jaring apung",
+            "Peningkatan keanekaragaman genetik ikan liar secara berlebihan"
+        ],
+        kunci_jawaban: "Pencemaran limbah pakan dan kotoran ikan (eutrofikasi), pelepasan antibiotik ke alam liar, penyebaran penyakit/parasit, serta lepasnya spesies non-asli"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Dalam siklus penangkapan ikan berlebih (Fishing Cycle), kemajuan teknologi penangkapan ikan berdaya tangkap tinggi pada akhirnya justru memicu lingkaran setan berupa...",
+        pilihan: [
+            "Tangkapan berlebih → Harga pasar jatuh → Keuntungan menurun → Nelayan memaksakan efisiensi lebih tinggi lagi hingga populasi ikan anjlok",
+            "Populasi ikan meningkat drastis → Harga ikan melonjak tinggi → Nelayan berhenti melaut",
+            "Biaya operasional kapal menjadi nol → Terumbu karang pulih dengan sendirinya",
+            "Konsumsi ikan global berhenti total dalam satu dekade"
+        ],
+        kunci_jawaban: "Tangkapan berlebih → Harga pasar jatuh → Keuntungan menurun → Nelayan memaksakan efisiensi lebih tinggi lagi hingga populasi ikan anjlok"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Dalam kasus overhunting biota laut, perburuan paus besar-besaran memicu gangguan rantai makanan ekosistem laut berupa...",
+        pilihan: [
+            "Paus pembunuh (Orcinus orca) kehilangan mangsa alaminya sehingga terpaksa memangsa anjing laut, singa laut, dan lingsang laut",
+            "Populasi plankton menurun drastis akibat tidak ada paus yang memakannya",
+            "Terumbu karang mengalami pemutihan (bleaching) secara langsung akibat berkurangnya paus",
+            "Populasi penyu sisik meningkat tajam di seluruh samudra"
+        ],
+        kunci_jawaban: "Paus pembunuh (Orcinus orca) kehilangan mangsa alaminya sehingga terpaksa memangsa anjing laut, singa laut, dan lingsang laut"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Di Indonesia, perburuan paus secara tradisional dilakukan oleh masyarakat Desa Lamalera di Pulau Lembata (NTT) antara bulan Mei–Oktober untuk konsumsi lokal dan barter. Apakah status keanggotaan Indonesia dalam International Whaling Commission (IWC)?",
+        pilihan: [
+            "Indonesia tidak ikut dalam keanggotaan International Whaling Commission (IWC)",
+            "Indonesia merupakan negara pendiri dan markas besar IWC sejak tahun 1946",
+            "Indonesia merupakan negara pengekspor daging paus komersial terbesar bersama Jepang",
+            "Indonesia melarang seluruh aktivitas adat barter di Pulau Lembata melalui IWC"
+        ],
+        kunci_jawaban: "Indonesia tidak ikut dalam keanggotaan International Whaling Commission (IWC)"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Hewan krustasea darat-pesisir khas kawasan pantai Indonesia bagian Timur (seperti Sangihe, Talaud, Togian, dan Banggai) yang terancam punah akibat perburuan untuk diambil dagingnya adalah...",
+        pilihan: [
+            "Kepiting kelapa (Birgus latro)",
+            "Rajungan biru (Portunus pelagicus)",
+            "Udang windu (Penaeus monodon)",
+            "Lobster pasir (Panulirus homarus)"
+        ],
+        kunci_jawaban: "Kepiting kelapa (Birgus latro)"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Peraturan perundang-undangan utama di Indonesia yang mengatur tentang Konservasi Sumber Daya Alam Hayati dan Ekosistemnya untuk mencegah kepunahan satwa langka akibat overhunting adalah...",
+        pilihan: [
+            "UU No. 5 Tahun 1990 dan PP No. 7 Tahun 1999",
+            "UU No. 17 Tahun 2008 tentang Pelayaran",
+            "Perpres No. 5 Tahun 2006 tentang Kebijakan Energi",
+            "UU No. 22 Tahun 2001 tentang Minyak dan Gas Bumi"
+        ],
+        kunci_jawaban: "UU No. 5 Tahun 1990 dan PP No. 7 Tahun 1999"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Dalam etika dan aturan perburuan (konvensi tidak tertulis yang wajib dipatuhi pemburu), aturan manakah yang harus diterapkan?",
+        pilihan: [
+            "Tidak boleh melukai hewan buruan yang sedang bunting dan tidak boleh membiarkan hewan buruan lepas dalam keadaan terluka",
+            "Diperbolehkan berburu satwa langka asalkan menggunakan senjata tradisional tanpa izin",
+            "Pemburu dibebaskan dari pajak dan tidak memerlukan surat izin berburu",
+            "Perburuan difokuskan pada induk betina yang sedang mengasuh anaknya"
+        ],
+        kunci_jawaban: "Tidak boleh melukai hewan buruan yang sedang bunting dan tidak boleh membiarkan hewan buruan lepas dalam keadaan terluka"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data perburuan hewan laut global dalam materi Overhunting, negara manakah yang menurut laporan WWF membantai hingga sekitar 7.000 ekor paus per tahun (terutama paus berpunuk dan bersirip) sebagai bagian dari tradisi kuliner?",
+        pilihan: [
+            "Jepang",
+            "Kanada",
+            "Norwegia",
+            "Indonesia"
+        ],
+        kunci_jawaban: "Jepang"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Perburuan sekitar 350.000 ekor anjing laut per tahun untuk diambil kulitnya sebagai bahan baku jaket bulu maupun dagingnya terutama terjadi di wilayah...",
+        pilihan: [
+            "Newfoundland dan Labrador, Kanada",
+            "Pulau Lembata, Nusa Tenggara Timur",
+            "Teluk California dan Meksiko",
+            "Kepulauan Sangihe dan Talaud"
+        ],
+        kunci_jawaban: "Newfoundland dan Labrador, Kanada"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Alat tangkap jaring berbentuk kantong dengan dua sayap yang dioperasikan dengan cara menarik kedua sayapnya ke arah kapal yang berhenti atau ke darat (seperti payang, dogol, cantrang, dan pukat pantai) diklasifikasikan sebagai...",
+        pilihan: [
+            "Pukat Kantong (Seine)",
+            "Jaring Angkat (Lift Net)",
+            "Perangkap (Traps / Jermal / Bubu)",
+            "Pancing (Hook and Lines)"
+        ],
+        kunci_jawaban: "Pukat Kantong (Seine)"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Menurut laporan Bloomberg Philanthropies mengenai faktor penyebab overfishing global, kapasitas armada kapal penangkap ikan industri modern saat ini mampu menangkap ikan sebanyak...",
+        pilihan: [
+            "Dua kali lipat (2x) lebih banyak daripada jumlah ikan yang tersedia secara alami di lautan",
+            "Setengah (0,5x) dari batas tangkapan berkelanjutan maksimum",
+            "Sepersepuluh (0,1x) dari populasi ikan pelagis kecil",
+            "Sama persis dengan laju reproduksi tahunan ikan"
+        ],
+        kunci_jawaban: "Dua kali lipat (2x) lebih banyak daripada jumlah ikan yang tersedia secara alami di lautan"
+    },
+    {
+        kategori: "Overfishing dan Overhunting",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data pemanfaatan sumber daya ikan laut di Jawa Tengah (LIPI), jenis komoditas manakah yang mengalami tingkat pemanfaatan paling ekstrem (463,68% dari potensinya)?",
+        pilihan: [
+            "Udang",
+            "Ikan Demersal",
+            "Ikan Karang",
+            "Pelagis Kecil"
+        ],
+        kunci_jawaban: "Udang"
+    },
+
+    // =========================================================================
+    // MATERI 6: Sosial Ekonomi Perikanan (25 Soal PG)
+    // =========================================================================
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Menurut Dahuri (2003) dan Kildow (2005), apakah definisi dari Ekonomi Kelautan (Marine Economy)?",
+        pilihan: [
+            "Kegiatan ekonomi yang berlangsung di wilayah pesisir dan lautan, serta kegiatan ekonomi di darat (lahan atas) yang menggunakan SDA dan jasa-jasa lingkungan kelautan untuk menghasilkan barang dan jasa",
+            "Hanya kegiatan penangkapan ikan yang dilakukan oleh nelayan tradisional di zona pasang surut",
+            "Kegiatan ekspor dan impor komoditas pertanian dan pertambangan darat melalui pelabuhan",
+            "Pengelolaan anggaran negara khusus untuk pembangunan armada militer laut"
+        ],
+        kunci_jawaban: "Kegiatan ekonomi yang berlangsung di wilayah pesisir dan lautan, serta kegiatan ekonomi di darat (lahan atas) yang menggunakan SDA dan jasa-jasa lingkungan kelautan untuk menghasilkan barang dan jasa"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data Edgren (1993) serta Cicin-Sain dan Knecht (1998) dalam materi Pesisir 101, berapakah persentase penduduk dunia dan proporsi kota-kota besar dunia yang berada di kawasan pesisir?",
+        pilihan: [
+            "50%–70% penduduk dunia tinggal di kawasan pesisir dan 2/3 kota-kota besar dunia terdapat di wilayah pesisir",
+            "10%–20% penduduk dunia tinggal di pesisir dan 1/4 kota besar dunia berada di pesisir",
+            "90% penduduk dunia tinggal di pesisir dan seluruh ibu kota negara berada di pesisir",
+            "30% penduduk dunia tinggal di pesisir dan 1/2 kota besar dunia berada di pegunungan"
+        ],
+        kunci_jawaban: "50%–70% penduduk dunia tinggal di kawasan pesisir dan 2/3 kota-kota besar dunia terdapat di wilayah pesisir"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan Tabel Estimasi Nilai Ekonomi Sektor-Sektor Ekonomi Kelautan Indonesia (Dahuri, 2018), berapakah total potensi nilai ekonomi kelautan Indonesia per tahun?",
+        pilihan: [
+            "US$ 1.338 miliar/tahun (1,338 triliun dolar AS per tahun)",
+            "US$ 210 miliar/tahun",
+            "US$ 385,94 miliar/tahun",
+            "US$ 56 miliar/tahun"
+        ],
+        kunci_jawaban: "US$ 1.338 miliar/tahun (1,338 triliun dolar AS per tahun)"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Dalam tabel estimasi nilai ekonomi sektor kelautan Indonesia (Dahuri, 2018), dua sektor manakah yang memiliki estimasi nilai ekonomi tertinggi (masing-masing sebesar US$ 210 miliar/tahun)?",
+        pilihan: [
+            "Perikanan Budidaya dan ESDM (Energi & Sumber Daya Mineral)",
+            "Perikanan Tangkap dan Pariwisata Bahari",
+            "Transportasi Laut dan Coastal Forestry",
+            "Industri Bioteknologi Kelautan dan Sumber Daya Pulau Kecil"
+        ],
+        kunci_jawaban: "Perikanan Budidaya dan ESDM (Energi & Sumber Daya Mineral)"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan struktur nilai tambah produk rumput laut jenis Eucheuma cottonii (Dahuri, 2018), urutan peningkatan harga jual dari bahan mentah hingga produk olahan tertinggi (Food Grade) adalah...",
+        pilihan: [
+            "Raw Material (Rp 4.500/kg) → Chip (Rp 29.000/kg) → Semi Refined Carrageenan (Rp 51.000/kg) → Refined Carrageenan Food Grade (Rp 200.000/kg)",
+            "Raw Material (Rp 29.000/kg) → Chip (Rp 4.500/kg) → Refined Carrageenan (Rp 51.000/kg) → Semi Refined Carrageenan (Rp 180.000/kg)",
+            "Raw Material (Rp 51.000/kg) → Chip (Rp 180.000/kg) → Semi Refined Carrageenan (Rp 200.000/kg)",
+            "Raw Material (Rp 4.500/kg) → Refined Carrageenan (Rp 29.000/kg) → Chip (Rp 200.000/kg)"
+        ],
+        kunci_jawaban: "Raw Material (Rp 4.500/kg) → Chip (Rp 29.000/kg) → Semi Refined Carrageenan (Rp 51.000/kg) → Refined Carrageenan Food Grade (Rp 200.000/kg)"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Dalam pohon industri pengolahan rumput laut (Dahuri, 2018), jenis rumput laut Gracilaria sp. dan Gelidium sp. merupakan penghasil senyawa hidrokoloid utama berupa...",
+        pilihan: [
+            "Agarofit (Agar-agar)",
+            "Karaginan",
+            "Alginofit (Alginat)",
+            "Khitin"
+        ],
+        kunci_jawaban: "Agarofit (Agar-agar)"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Dalam domain industri bioteknologi kelautan (Dahuri, 2018), biota laut manakah yang diekstrak senyawa bioaktifnya untuk bahan obat antikanker, antibakteri, antiasma, dan anti-fouling?",
+        pilihan: [
+            "Sponges dan karang lunak (soft corals)",
+            "Empedu ikan buntal",
+            "Tempurung kura-kura dan penyu",
+            "Limbah cangkang udang dan kepiting"
+        ],
+        kunci_jawaban: "Sponges dan karang lunak (soft corals)"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Menurut materi bioteknologi kelautan (Dahuri, 2018), ekstrak empedu ikan buntal dan invertebrata laut (tunicate) masing-masing berkhasiat untuk...",
+        pilihan: [
+            "Empedu ikan buntal untuk memperbaiki saraf otak & zat anestesi; Tunicate untuk penyembuhan leukemia dan melanoma",
+            "Empedu ikan buntal untuk obat luka & tetanus; Tunicate untuk obat kuat",
+            "Empedu ikan buntal untuk suplemen zat besi; Tunicate untuk bahan pembuatan cat",
+            "Empedu ikan buntal untuk bahan beton; Tunicate untuk pakan ternak"
+        ],
+        kunci_jawaban: "Empedu ikan buntal untuk memperbaiki saraf otak & zat anestesi; Tunicate untuk penyembuhan leukemia dan melanoma"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data USDA (2000) dalam materi Sosial Ekonomi Perikanan, mikroalga Spirulina memiliki keunggulan nutrisi berupa kandungan zat besi yang besarnya...",
+        pilihan: [
+            "3 kali lebih besar dibandingkan bayam, serta kandungan kalsium lebih tinggi dibanding susu hewani",
+            "10 kali lebih rendah dibandingkan bayam",
+            "Sama persis dengan kandungan zat besi pada daging sapi",
+            "Tidak mengandung vitamin maupun antioksidan"
+        ],
+        kunci_jawaban: "3 kali lebih besar dibandingkan bayam, serta kandungan kalsium lebih tinggi dibanding susu hewani"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Dalam domain industri bioteknologi kelautan (Dahuri, 2018), limbah cangkang krustasea (udang, kepiting, rajungan, dan lobster) dapat diolah menjadi senyawa bernilai ekonomi tinggi yaitu...",
+        pilihan: [
+            "Khitin dan khitosan",
+            "Karaginan dan alginat",
+            "Fikosianin dan zeasantin",
+            "Tetrodotoksin dan insulin"
+        ],
+        kunci_jawaban: "Khitin dan khitosan"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan Tabel Potensi Produksi Lestari (MSY) dan Tingkat Pemanfaatan Sumberdaya Ikan Indonesia (diolah RDI), manakah pernyataan yang paling tepat mengenai perbandingan antara Perikanan Tangkap Laut dan Perikanan Budidaya Laut?",
+        pilihan: [
+            "Perikanan Tangkap Laut memiliki MSY 9,93 juta ton/tahun (pemanfaatan 63,95%), sedangkan Perikanan Budidaya Laut memiliki potensi 42,0 juta ton/tahun (pemanfaatan baru 24,21%)",
+            "Perikanan Tangkap Laut memiliki MSY 42,0 juta ton/tahun, sedangkan Budidaya Laut hanya 9,93 juta ton/tahun",
+            "Tingkat pemanfaatan Perikanan Budidaya Laut sudah mencapai 100% dari total potensinya",
+            "Total potensi lestari (MSY) gabungan seluruh perikanan Indonesia adalah 10 juta ton/tahun"
+        ],
+        kunci_jawaban: "Perikanan Tangkap Laut memiliki MSY 9,93 juta ton/tahun (pemanfaatan 63,95%), sedangkan Perikanan Budidaya Laut memiliki potensi 42,0 juta ton/tahun (pemanfaatan baru 24,21%)"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Menurut Indroyono Soesilo (2003), terdapat lima keunggulan komparatif (Five Comparative Advantages) pengembangan kelautan dan perikanan Indonesia, yaitu...",
+        pilihan: [
+            "Marine Mega Biodiversity, Konsep Negara Kepulauan (UNCLOS 1982), Oseanografi Dinamis & Variabilitas Iklim, Posisi Geotektonik, dan Alur Laut Kepulauan Internasional (ALKI)",
+            "Iklim subtropis, garis pantai pendek, tidak ada gunung api bawah laut, dan tanpa arus lintas",
+            "Dominasi tambang batu bara darat, luas hutan hujan tropis, dan populasi darat",
+            "Monokultur perikanan, satu musim angin tetap, dan perairan tertutup"
+        ],
+        kunci_jawaban: "Marine Mega Biodiversity, Konsep Negara Kepulauan (UNCLOS 1982), Oseanografi Dinamis & Variabilitas Iklim, Posisi Geotektonik, dan Alur Laut Kepulauan Internasional (ALKI)"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan peta pembagian Wilayah Pengelolaan Perikanan Negara Republik Indonesia (WPP-RI), wilayah perairan Selat Makassar, Teluk Bone, Laut Flores, dan Laut Bali termasuk ke dalam...",
+        pilihan: [
+            "WPP-RI 713",
+            "WPP-RI 571",
+            "WPP-RI 711",
+            "WPP-RI 718"
+        ],
+        kunci_jawaban: "WPP-RI 713"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan Grafik Jumlah Kapal Izin Pusat menurut WPP tahun 2019, Wilayah Pengelolaan Perikanan (WPP) manakah yang memiliki jumlah kapal izin pusat terbanyak (1.488 kapal)?",
+        pilihan: [
+            "WPP-RI 718 (Perairan Teluk Aru, Laut Arafuru, dan Laut Timor bagian timur)",
+            "WPP-RI 717 (Teluk Cenderawasih dan Samudera Pasifik)",
+            "WPP-RI 714 (Teluk Tolo dan Laut Banda)",
+            "WPP-RI 571 (Selat Malaka dan Laut Andaman)"
+        ],
+        kunci_jawaban: "WPP-RI 718 (Perairan Teluk Aru, Laut Arafuru, dan Laut Timor bagian timur)"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data Badan Pusat Statistik (2017) dalam materi Sosial Ekonomi Perikanan, bagaimanakah tren angka konsumsi ikan nasional per kapita per tahun dari tahun 2014 hingga 2017?",
+        pilihan: [
+            "Terus meningkat dari 38,14 kg/kapita (2014) menjadi 46,49 kg/kapita (2017)",
+            "Terus menurun dari 46,49 kg/kapita (2014) menjadi 38,14 kg/kapita (2017)",
+            "Stagnan di angka 20 kg/kapita selama empat tahun berturut-turut",
+            "Mengalami penurunan tajam pada tahun 2016 menjadi 15 kg/kapita"
+        ],
+        kunci_jawaban: "Terus meningkat dari 38,14 kg/kapita (2014) menjadi 46,49 kg/kapita (2017)"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data PDB Perikanan Indonesia atas dasar harga berlaku (ADHB) tahun 2018 (BPS), berapakah nilai PDB sektor perikanan dan persentase kontribusinya terhadap PDB Nasional?",
+        pilihan: [
+            "Mencapai Rp 385,94 triliun dengan kontribusi 2,60% terhadap PDB Nasional",
+            "Mencapai Rp 100 triliun dengan kontribusi 13,5% terhadap PDB Nasional",
+            "Mencapai Rp 1.338 triliun dengan kontribusi 10,5% terhadap PDB Nasional",
+            "Mencapai Rp 238,64 triliun dengan kontribusi 0,66% terhadap PDB Nasional"
+        ],
+        kunci_jawaban: "Mencapai Rp 385,94 triliun dengan kontribusi 2,60% terhadap PDB Nasional"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data nilai ekspor produk perikanan Indonesia menurut negara tujuan utama (Januari–November 2012–2017), negara manakah yang menjadi pasar tujuan ekspor nomor satu (terbesar) bagi produk perikanan Indonesia?",
+        pilihan: [
+            "Amerika Serikat (USA)",
+            "Jepang",
+            "Uni Eropa (UE)",
+            "Tiongkok"
+        ],
+        kunci_jawaban: "Amerika Serikat (USA)"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Dalam peta prakiraan daerah penangkapan ikan (PPDPI) yang diterbitkan oleh Balai Riset dan Observasi Laut (BROL - KKP), data penginderaan jauh dan model apa saja yang digunakan untuk memprediksi lokasi potensi ikan pelagis seperti lemuru dan tuna mata besar?",
+        pilihan: [
+            "Data satelit suhu permukaan laut / klorofil (Aqua/Terra MODIS), model suhu kedalaman laut, serta data angin dan gelombang",
+            "Data citra radar cuaca daratan dan curah hujan pegunungan",
+            "Data seismik dasar laut dan gravitasi bumi",
+            "Data kepadatan lalu lintas kapal kontainer internasional"
+        ],
+        kunci_jawaban: "Data satelit suhu permukaan laut / klorofil (Aqua/Terra MODIS), model suhu kedalaman laut, serta data angin dan gelombang"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data preferensi suhu dan kedalaman ikan pelagis besar bernilai ekonomis tinggi (McMillan et al., 2011; Kailola et al., 1993), berapakah suhu rata-rata (mean) dan kisaran kedalaman hidup ikan Tuna Mata Besar (Thunnus obesus) dan Tuna Sirip Kuning (Thunnus albacares)?",
+        pilihan: [
+            "Suhu rata-rata sekitar 26,6°C–26,7°C dengan kedalaman hingga 250 meter",
+            "Suhu rata-rata sekitar 5°C–8°C dengan kedalaman lebih dari 2.000 meter",
+            "Suhu rata-rata sekitar 32°C hanya di zona intertidal (0–2 meter)",
+            "Suhu rata-rata sekitar 12°C di perairan kutub"
+        ],
+        kunci_jawaban: "Suhu rata-rata sekitar 26,6°C–26,7°C dengan kedalaman hingga 250 meter"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Dalam sistem Monitoring, Control, and Surveillance (MCS) untuk mengatasi illegal fishing di perairan Indonesia (Indroyono Soesilo, 2003), teknologi pemantauan posisi kapal penangkap ikan berbasis satelit disebut...",
+        pilihan: [
+            "VMS (Vessel Monitoring System) yang terintegrasi dengan satelit pemantau, patroli udara, radar pantai, dan SISWASMAS",
+            "OTEC (Ocean Thermal Energy Conversion)",
+            "DSTP (Deep Sea Tailing Placement)",
+            "DSSC (Dye-Sensitized Solar Cell)"
+        ],
+        kunci_jawaban: "VMS (Vessel Monitoring System) yang terintegrasi dengan satelit pemantau, patroli udara, radar pantai, dan SISWASMAS"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data Tabel 3.3 Volume Produksi Perikanan Indonesia Menurut Provinsi tahun 2016 (KKP), wilayah pulau/kepulauan manakah yang menyumbang volume produksi perikanan terbesar (7.615.094 ton, dengan Sulawesi Selatan sebagai kontributor utamanya)?",
+        pilihan: [
+            "Sulawesi",
+            "Sumatera",
+            "Kalimantan",
+            "Maluku - Papua"
+        ],
+        kunci_jawaban: "Sulawesi"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data tren nilai impor produk perikanan Indonesia (Januari–November 2012–2017), komoditas impor manakah yang mengalami laju kenaikan tertinggi (46,43% per tahun) untuk memenuhi kebutuhan Horeka dan pasar modern?",
+        pilihan: [
+            "Salmon-Trout (ST)",
+            "Tepung Ikan-Pellet (TP)",
+            "Lemak-Minyak Ikan (LM)",
+            "Rajungan-Kepiting (RK)"
+        ],
+        kunci_jawaban: "Salmon-Trout (ST)"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Menurut Indroyono Soesilo (2003), berapakah perkiraan kerugian ekonomi akibat praktik Illegal Fishing dan pencemaran tumpahan minyak (Oil Spills) di perairan Indonesia setiap tahunnya?",
+        pilihan: [
+            "Illegal fishing sebesar US$ 2 miliar/tahun dan tumpahan minyak sebesar 167.000.000 liter/tahun",
+            "Illegal fishing sebesar US$ 270 juta/tahun dan tumpahan minyak sebesar 1.000 liter/tahun",
+            "Illegal fishing sebesar US$ 500 juta/tahun dan tumpahan minyak sebesar 50.000 liter/tahun",
+            "Illegal fishing sebesar US$ 10 miliar/tahun dan tidak ada kasus tumpahan minyak"
+        ],
+        kunci_jawaban: "Illegal fishing sebesar US$ 2 miliar/tahun dan tumpahan minyak sebesar 167.000.000 liter/tahun"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Berdasarkan data Pusat Informasi Pelabuhan Perikanan (PIPP - KKP) tahun 2020 dalam materi Sosial Ekonomi Perikanan, berapakah jumlah total Pelabuhan Perikanan (PP) di Indonesia dengan konsentrasi terbanyak (43%) berada di Pulau Jawa?",
+        pilihan: [
+            "538 Pelabuhan Perikanan",
+            "110 Pelabuhan Perikanan",
+            "33 Pelabuhan Perikanan",
+            "1.488 Pelabuhan Perikanan"
+        ],
+        kunci_jawaban: "538 Pelabuhan Perikanan"
+    },
+    {
+        kategori: "Sosial Ekonomi Perikanan",
+        tipe: "pg",
+        pertanyaan: "Dalam aplikasi bioremediasi kelautan (Dahuri, 2018), pemanfaatan alga, moluska, dan organisme renik untuk menyerap logam berat dan polutan perairan telah menjadi industri bernilai ekonomi tinggi. Berapakah devisa ekspor yang diperoleh Inggris dari industri bioremediasi tersebut?",
+        pilihan: [
+            "US$ 2 miliar/tahun",
+            "US$ 60 miliar/tahun",
+            "US$ 500 juta/tahun",
+            "US$ 180 miliar/tahun"
+        ],
+        kunci_jawaban: "US$ 2 miliar/tahun"
+    }
+];
+
+let soalAktif = [], indeksSoal = 0, jawabanUser = [];
+
+function initMenu() {
+    const container = document.getElementById('menu-container');
+    container.innerHTML = ''; 
+    const kategoriUnik = [...new Set(databaseSoal.map(s => s.kategori))];
+    kategoriUnik.forEach(k => {
+        const jumlah = databaseSoal.filter(s => s.kategori === k).length;
+        const btn = document.createElement('button');
+        btn.className = 'btn-outline';
+        btn.innerHTML = `<span>${k}</span><span style="font-size:12px; background:#e8f4fd; padding:4px 10px; border-radius:12px;">${jumlah} Soal PG</span>`;
+        btn.onclick = () => startQuiz(k);
+        container.appendChild(btn);
+    });
+}
+
+function startQuiz(k) {
+    soalAktif = k === 'Semua Topik' ? [...databaseSoal].sort(() => Math.random() - 0.5) : databaseSoal.filter(s => s.kategori === k);
+    indeksSoal = 0; 
+    jawabanUser = new Array(soalAktif.length).fill(""); 
+    document.getElementById('home-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'none'; 
+    document.getElementById('quiz-screen').style.display = 'block';
+    document.getElementById('current-category-text').innerText = k;
+    renderSoal();
+}
+
+function renderSoal() {
+    const s = soalAktif[indeksSoal];
+    document.getElementById('question-counter').innerText = `Soal ${indeksSoal + 1} / ${soalAktif.length}`;
+    document.getElementById('progress-bar').style.width = `${((indeksSoal + 1) / soalAktif.length) * 100}%`;
+    
+    const qBox = document.getElementById('question-text');
+    qBox.innerHTML = (s.gambar ? `<img src="${s.gambar}" class="question-img" alt="Ilustrasi Soal">` : '') + s.pertanyaan;
+    
+    const container = document.getElementById('answer-container');
+    container.innerHTML = '';
+
+    const div = document.createElement('div');
+    div.className = 'options-list';
+    s.pilihan.forEach(o => {
+        const lbl = document.createElement('label'); 
+        lbl.className = 'option-item' + (jawabanUser[indeksSoal] === o ? ' selected' : '');
+        lbl.innerHTML = `<input type="radio" name="opt" ${jawabanUser[indeksSoal] === o ? 'checked' : ''}> ${o}`;
+        lbl.onclick = () => {
+            jawabanUser[indeksSoal] = o;
+            renderSoal(); 
+        };
+        div.appendChild(lbl);
+    });
+    container.appendChild(div);
+
+    document.getElementById('btn-prev').style.display = indeksSoal === 0 ? 'none' : 'block';
+    document.getElementById('btn-next').style.display = indeksSoal === soalAktif.length - 1 ? 'none' : 'block';
+}
+
+function nextQuestion() { if (indeksSoal < soalAktif.length - 1) { indeksSoal++; renderSoal(); } }
+function prevQuestion() { if (indeksSoal > 0) { indeksSoal--; renderSoal(); } }
+
+function showResults() {
+    const belum = jawabanUser.filter(j => j === "").length;
+    if (belum > 0) {
+        if (!confirm(`Masih ada ${belum} soal belum diisi. Tetap ingin mengakhiri dan lihat hasil?`)) return;
+    }
+
+    document.getElementById('quiz-screen').style.display = 'none';
+    document.getElementById('result-screen').style.display = 'block';
+    
+    let skor = 0;
+    const rev = document.getElementById('review-container'); rev.innerHTML = '';
+    
+    soalAktif.forEach((s, i) => {
+        const u = jawabanUser[i];
+        const card = document.createElement('div'); card.className = 'review-card';
+        const imgHTML = s.gambar ? `<img src="${s.gambar}" class="question-img" style="max-height:180px; margin-top:10px;" alt="Ilustrasi Soal">` : '';
+        
+        let isWrong = u !== s.kunci_jawaban;
+        if (isWrong) card.classList.add('wrong-pg');
+        if (!isWrong && u !== "") skor++;
+        
+        card.innerHTML = `
+            <div>
+                <span class="review-badge">${s.kategori}</span>
+                <span style="font-weight:bold">${i+1}. ${s.pertanyaan}</span>
+            </div>
+            ${imgHTML}
+            <div class="ans-user">${u === "" ? "Tidak diisi" : u} ${u === "" ? "" : (isWrong ? '<span style="color:red; font-weight:bold"> (Salah)</span>' : '<span style="color:green; font-weight:bold"> (Benar)</span>')}</div>
+            <div style="font-size:12px; color:#666; margin-top:10px">Jawaban Kunci:</div>
+            <div class="ans-ref">${s.kunci_jawaban}</div>
+        `;
+        rev.appendChild(card);
+    });
+    
+    document.getElementById('score-category-name').innerText = document.getElementById('current-category-text').innerText;
+    document.getElementById('score-text-total').innerText = `${skor} / ${soalAktif.length}`;
+    window.scrollTo(0,0);
+}
+
+initMenu();
+</script>
+</body>
+</html>
